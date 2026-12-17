@@ -1,0 +1,258 @@
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+\usepackage{amsmath,amssymb,bm,booktabs,longtable,graphicx,geometry,xcolor,listings}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\geometry{margin=2.35cm}
+\setlength{\parskip}{0.25em}
+\renewcommand{\lstlistingname}{代码}
+\lstset{
+  language=Python,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries\color{blue!65!black},
+  commentstyle=\color{green!35!black},
+  stringstyle=\color{red!55!black},
+  columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=4,
+  numbers=left,numberstyle=\ttfamily\scriptsize\color{black!60},numbersep=6pt,
+  xleftmargin=2.2em,
+  breaklines=true,frame=single,framerule=0.35pt,rulecolor=\color{black!25},
+  captionpos=t
+}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\Om}{\Omega}
+\newcommand{\eps}{\epsilon}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\title{激光噪声作用下的单比特旋转\\Jiang 理论与 Oxford、GTRI 数值模型核验}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+从噪声谱、随机时域记录和旋转哈密顿量推导受激单比特旋转的态保真度及平均门保真度。统一 Jiang 等的双边谱与实验单边谱，区分随激光相位转动的参考系和门目标的固定参考系，并将独立阶梯激光的理论推广到实测 Raman 差相位。对 Oxford 的超精细 Raman 旋转与 GTRI 的 $729\,\mathrm{nm}$ 电四极旋转采用实际 $\pi/2$ 和 $\pi$ 脉宽。
+\end{abstract}
+\tableofcontents
+
+\section{频率谱、相位谱和自外差测量}
+引用的 Jiang 式号均来自文献 \cite{Jiang2023}，PDF 第 $n$ 页对应发表页码 042611-$n$。以 Hz 计普通频率 $f$，以 $\mathrm{rad\,s^{-1}}$ 计 $\omega=2\pi f$。实随机量 $x$ 的单、双边谱遵守
+\begin{equation}
+R_x(\tau)=\mathbb E[x(t)x(t+\tau)]=\int_{\mathbb R}S_x^{(2)}(f)\ee^{\ii2\pi f\tau}\dd f,\quad
+S_x^{(1)}(f)=2S_x^{(2)}(f)\quad(f>0).
+\label{eq:sides}
+\end{equation}
+Jiang (3)--(5) 使用双边谱。由光场 $E^{(+)}=E_0\ee^{-\ii(2\pi\nu_0t+\phi(t))}/2$，Jiang (1)--(2)、(11) 得到
+\begin{equation}
+\delta\nu=\dot\phi/(2\pi),\qquad S_{\delta\nu}^{(a)}(f)=f^2S_\phi^{(a)}(f),\quad a=1,2.
+\label{eq:differentiation}
+\end{equation}
+角频率噪声的 PSD 则为 $(2\pi)^2S_{\delta\nu}^{(a)}$。仪器已给出按 Hz 归一的 SSB 相位噪声 $L(f)$（dBc/Hz）时，$S_\phi^{(2)}=10^{L/10}$，$S_\phi^{(1)}=2\,10^{L/10}$。线性单边 RIN 对应相对强度的 $S_r^{(1)}$，若以 dBc/Hz 导出，转换用 $10^{\mathrm{RIN}_{\rm dB}/10}$。均以实际测得频偏范围作为有效支持带。
+
+\subsection{电场线型与自外差信号}
+对 Gaussian 相位差 $\Delta\phi=\phi(t+\tau)-\phi(t)$，有 $\langle \ee^{\ii\Delta\phi}\rangle=\exp[-\mathrm{Var}(\Delta\phi)/2]$，其中方差 $2[R_\phi(0)-R_\phi(\tau)]$。经过光学平均，电场相关函数为
+\begin{align}
+R_E(\tau)&=\frac{|E_0|^2}{2}\cos(2\pi\nu_0\tau)
+\exp\left[-2\int_{\mathbb R}S_{\delta\nu}^{(2)}(f)\frac{\sin^2(\pi f\tau)}{f^2}\dd f\right],\\
+S_E(f)&=\mathcal F_\tau[R_E](f).
+\end{align}
+这是 Jiang (8)--(13)。把载频移到原点后，弱噪声展开给 $2S_E/|E_0|^2\simeq[1-R_\phi(0)]\delta(f)+S_\phi^{(2)}(f)$（Jiang (14)）。若零频附近白频噪导致 $S_\phi$ 本身发散，则直接计算相位差方差。
+
+自外差拍频相位是 $\psi(t)=\phi(t)-\phi(t-t_d)$。两路时延 $t_d$ 使频域传递函数为 $1-\ee^{-\ii2\pi f t_d}$。将其功率因子 $4\sin^2(\pi f t_d)$ 代回 Gaussian 特征函数，移动并归一一个拍频旁峰，得到 Jiang (25)--(28)：
+\begin{align}
+R_i(\tau)&=\exp\left[-8\int_{\mathbb R}S_{\delta\nu}^{(2)}(f)
+\frac{\sin^2(\pi f\tau)\sin^2(\pi ft_d)}{f^2}\dd f\right],\\
+S_i(f)&=\mathcal F_\tau[R_i](f),\qquad \int_{\mathbb R}S_i(f)\dd f=1,\\
+S_i(f\ne0)&\simeq4\sin^2(\pi f t_d)S_\phi^{(2)}(f).
+\label{eq:heterodyne}
+\end{align}
+由于存在相隔 $1/t_d$ 的拍频凹点，直接相除在凹点处病态。由江文 (14)、(28) 的归一量可推得 $|E_0|^2S_i\simeq 8\sin^2(\pi ft_d)S_E$，原文 (29) 在该写法印作系数 2。拟合可直接用 (28) 或 (26)。Oxford 的 Alice 文件代表 Raman 光路差相位，GTRI 的两个文件代表沿用的 729 光学相位代理。对这些已按相位噪声归一的数据直接使用其 PSD。
+
+\subsection{白频噪声、伺服峰和带限谱}
+令 $S_{\delta\nu}^{(2)}=h_0$。积分 $\int_\mathbb R\sin^2(\pi f\tau)/f^2\,\dd f=\pi^2|\tau|$ 决定指数相关 $R_E(\tau)\propto\ee^{-2\pi^2h_0|\tau|}$，变换为 $2S_E/|E_0|^2=h_0/(f^2+\pi^2h_0^2)$，FWHM 为 $2\pi h_0$（Jiang (32)--(36)）。自外差相关函数的指数变为 $-2\pi^2h_0(2t_d+2|\tau|-|\tau-t_d|-|\tau+t_d|)$。它在 $|\tau|>t_d$ 的非零极限对应 Jiang (38) 中的窄载峰，有限区间积分给出 Lorentzian 和拍频条纹。Jiang (15) 以 $2\int_{f_x}^\infty S_{\delta\nu}^{(2)}/f^2\,\dd f\simeq1/2$ 估算弱噪声展开的低频边界，纯白频噪下 $f_x\simeq4h_0$。
+
+Jiang (39)--(42) 用 Gaussian 对描述锁定系统中的伺服峰，可推广为多个对称峰：
+\begin{equation}
+S_{\delta\nu}^{(2)}(f)=h_0+\sum_g h_g\left[
+\ee^{-(f-f_g)^2/(2\sigma_g^2)}+\ee^{-(f+f_g)^2/(2\sigma_g^2)}\right],
+\quad s_g\simeq\frac{\sqrt{8\pi}\,\sigma_gh_g}{f_g^2}.
+\label{eq:servo}
+\end{equation}
+$s_g$ 为两个峰的相位方差。在窄峰附近才以 $1/f_g^2$ 替代 $1/f^2$，相位相关项为 $s_g\cos(2\pi f_g\tau)\ee^{-2\pi^2\sigma_g^2\tau^2}$。把完整 Gaussian 尾部除以 $f^2$ 并积到零频会发散，实际拟合和积分以测量带宽为准。白背景和 Gaussian 峰在相关指数中可加，电场及自外差谱分别按 (45)--(46) 卷积。宽度差足够时可近似为 (47)--(48) 的谱成分之和。
+
+Jiang 图 3（PDF 7）以 $S_{i,\rm peak}=s_p\sigma^{2\alpha-1}/(f^2+\pi^2\sigma^2)^\alpha$ 拟合载峰（(49)，$\alpha=5/2$、$\sigma=240\,\mathrm{Hz}$）后进行全谱归一，再拟合旁峰。该例给出 $h_0=13\,\mathrm{Hz^2/Hz}$，两个峰的参数为
+\[
+(f_g,\sigma_g,h_g)=
+\begin{cases}
+(130\,\mathrm{kHz},18\,\mathrm{kHz},25\,\mathrm{Hz^2/Hz}),\\
+(234\,\mathrm{kHz},1.5\,\mathrm{kHz},2\times10^3\,\mathrm{Hz^2/Hz}).
+\end{cases}
+\]
+实测差相位和单光相位 PSD 可在频率谱域使用式 \eqref{eq:servo}，与拟合自外差载峰的任务不同。
+
+带限白频噪 $S_{\delta\nu}^{(2)}=h_0\mathbf1_{|f|\le f_c}$ 见 Jiang (108)。窄带极限在相关函数中用 $\sin(\pi f\tau)\simeq\pi f\tau$，光学线型为 $|E_0|^2\exp[-f^2/(4h_0f_c)]/\sqrt{16\pi h_0 f_c}$。自外差另含 $\sin^2(\pi ft_d)$，窄带近似后的拍频谱服从尺度 $h_0t_d^2 f_c^3$（(109)--(110)）。两种线宽因此具有不同的带宽标度。
+
+\section{时域噪声与单光子相位误差}
+\subsection{频带功率与随机余弦}
+每个正频带的积分功率 $P_j=\int_{\mathcal B_j}S_x^{(1)}\,\dd f$，取频率 $f_j$、独立均匀相位 $\varphi_j$，
+\begin{equation}
+x(t)=\sum_j\sqrt{2P_j}\cos(2\pi f_jt+\varphi_j),\qquad
+\mathbb E[x(t)x(t+\tau)]\simeq\sum_jP_j\cos(2\pi f_j\tau).
+\label{eq:random}
+\end{equation}
+独立相位消除带间交叉项，每个余弦平方的平均为 $1/2$。Jiang (50)--(58)、(104) 取 $f_j=j\Delta f$，令 $P_j\simeq 2S_x^{(2)}(f_j)\Delta f$，即得到幅度 $2\sqrt{S_x^{(2)}(f_j)\Delta f}$。固定 Fourier 幅度复现二阶统计，多带的累加可接近 Gaussian。Jiang §V 取最高频率 $10\,\mathrm{MHz}$，$M\sim10^3$。项目以实测分带积分并保留低频首带功率。对相位记录求导，$\delta\nu$ 的正弦幅度为 $-2\sqrt{S_{\delta\nu}^{(2)}(f_j)\Delta f}$；Jiang (85) 印出的相位幅度少了 $1/f_j$，实际合成使用 (56)、(104) 的相位谱。
+
+\subsection{固定参考系与相位随动系}
+固定逻辑基的 $Z=\operatorname{diag}(1,-1)$。命令轴取 $X$ 时，Jiang (60) 的旋波模型可写为
+\begin{equation}
+H_{\rm fix}/\hbar=\frac{\Om}{2}A(t)[X\cos\phi(t)-Y\sin\phi(t)],\qquad W(t)=\ee^{\ii\phi(t)Z/2}.
+\label{eq:fixh}
+\end{equation}
+任意命令轴 $\chi$ 用 $\sigma_\chi$ 和 $\sigma_{\chi+\pi/2}$ 代替 $X,Y$。将 $\ket{\psi_{\rm fix}}=W(t)\ket{\psi_{\rm fol}}$ 代入薛定谔方程得
+\begin{equation}
+H_{\rm fol}/\hbar=\Om A(t)X/2+\dot\phi(t)Z/2,\qquad
+U_{\rm fix}(T)=W(T)U_{\rm fol}(T)W^\dagger(0).
+\label{eq:frame}
+\end{equation}
+Jiang (61) 的纵向符号随 Pauli 与相位约定改变，谱功率相同。(62) 再绕 $Y$ 旋转，将理想驱动轴变为量子化轴。对于计算态输入的 $\pi$、$2\pi$，目标也是 $Z$ 本征态，两个端点的 $Z$ 转动保持目标布居。$\pi/2$ 的固定参考系目标是叠加态，恒定光相位虽有 $\dot\phi=0$，仍改变其方位角。Haar 平均也一般依赖参考系的端点。
+
+以 $\eps_z=1-\mathbb E|\bra{\psi_0}U_0^\dagger U\ket{\psi_0}|^2$ 表示计算态不保真度。两态无泄漏时 Haar 平均门误差为 $1-\mathbb E[(2+|\Tr(U_0^\dagger U)|^2)/6]$，见 Jiang 附录 A。三态的目标态重叠保留泄漏概率。Jiang 图 6--11、14--15 的纵轴为 $\eps_z$。
+
+\subsection{二阶密度方程与任意转角滤波}
+设 $H=H_0+\hbar V$，在 $U_0$ 相互作用系依次展开 Liouville 方程（Jiang (63)--(74)），得
+\begin{equation}
+\rho_I(T)=\rho_0-\ii\int_0^T[V_I(t),\rho_0]\dd t
+-\int_0^T\dd t\int_0^t\dd s[V_I(t),[V_I(s),\rho_0]]+\cdots.
+\end{equation}
+独立带的随机相位使一阶和二阶的带间混合项平均为零（(71)--(73)）。设 $\int V_I\,\dd t=\bm b\cdot\bm\sigma/2$，一阶垂直误差振幅之模方为
+\begin{equation}
+\eps_{\bm n}\simeq\tfrac14\mathbb E[|\bm b|^2-(\bm b\cdot\bm n)^2],\qquad
+\overline{\eps}\simeq\tfrac16\mathbb E|\bm b|^2 .
+\label{eq:angleerr}
+\end{equation}
+后式用到 $\langle n_i n_j\rangle_{\rm sphere}=\delta_{ij}/3$。这给出适用于任意角度的积分，避免直接处理附录 B 的主值密度积分。定义 $\alpha=\Om T$ 和
+\begin{align}
+B(f)&=\int_0^T\ee^{\ii2\pi ft}\dd t=T\ee^{\ii\pi fT}\sinc(\pi fT),\quad\sinc x=\sin(x)/x,\\
+C(f)&=\int_0^T\cos(\Om t)\ee^{\ii2\pi ft}\dd t
+= [B(f+\Om/(2\pi))+B(f-\Om/(2\pi))]/2,\\
+D(f)&=\int_0^T\sin(\Om t)\ee^{\ii2\pi ft}\dd t
+= [B(f+\Om/(2\pi))-B(f-\Om/(2\pi))]/(2\ii).
+\end{align}
+$U_0^\dagger ZU_0=Z\cos(\Om t)+Y\sin(\Om t)$，$U_0^\dagger YU_0=Y\cos(\Om t)-Z\sin(\Om t)$。将随动系扰动 $\dot\phi Z/2$ 或固定系扰动 $-\Om\phi Y/2$ 代入 \eqref{eq:angleerr}，
+\begin{align}
+\eps_{z,\rm fol}&\simeq\pi^2\!\int_0^\infty S_{\delta\nu}^{(1)}|D|^2\dd f,&
+\overline\eps_{\rm fol}&\simeq\tfrac{(2\pi)^2}{6}\!\int_0^\infty S_{\delta\nu}^{(1)}(|C|^2+|D|^2)\dd f,\\
+\eps_{z,\rm fix}&\simeq\tfrac{\Om^2}{4}\!\int_0^\infty S_{\phi}^{(1)}|C|^2\dd f,&
+\overline\eps_{\rm fix}&\simeq\tfrac{\Om^2}{6}\!\int_0^\infty S_{\phi}^{(1)}(|C|^2+|D|^2)\dd f.
+\label{eq:fixfilter}
+\end{align}
+分部积分得 $\Om C=\ee^{\ii2\pi fT}\sin\alpha-\ii2\pi f D$。因此原文 $\pi$、$2\pi$ 的计算态布居两框架相同。实测 $\pi/2$ 必须保留端点。$f\to0$ 有 $\Om C(0)=\sin\alpha$，静态相位在 $\pi/2$ 的计算态输入引起 $\eps_z\simeq\mathrm{Var}(\phi)/4$。
+
+\subsection{特例闭式、共振峰和窄带极限}
+对 $\alpha=2\pi N$（$2N$ 为整数），用 $D=\Om[1-(-1)^{2N}\ee^{\ii qT}]/(\Om^2-q^2)$、$q=2\pi f$ 和 $|C|^2=q^2|D|^2/\Om^2$，可将单边谱改写为 Jiang (77)--(78) 的形式：
+\begin{align}
+\eps_z&=4\pi^2\!\int_0^\infty S_{\delta\nu}^{(2)}
+\frac{\Om^2[1-(-1)^{2N}\cos(qT)]}{(\Om^2-q^2)^2}\dd f,\\
+\overline\eps_{\rm fol}&=\frac{8\pi^2}{3}\!\int_0^\infty S_{\delta\nu}^{(2)}
+\frac{(\Om^2+q^2)[1-(-1)^{2N}\cos(qT)]}{(\Om^2-q^2)^2}\dd f.
+\end{align}
+共振的 $0/0$ 用 $C,D$ 的 sinc 写法解除。白频噪时 Parseval 和 $\int_0^T\sin^2(\Om t)\dd t=T/2$ 给
+\begin{equation}
+\eps_z=\pi^3h_0N/\Om,\qquad \overline\eps_{\rm fol}=4\pi^3 h_0N/(3\Om)
+\end{equation}
+（Jiang (79)）。窄伺服峰用正半频轴 $(s_gf_g^2/2)\delta(f-f_g)$ 代入：
+\begin{align}
+\eps_z&\simeq2s_g(\pi f_g\Om)^2
+\frac{1-(-1)^{2N}\cos(2\pi f_gT)}{[\Om^2-(2\pi f_g)^2]^2},\\
+\overline\eps_{\rm fol}&\simeq\frac{4\pi^2s_g f_g^2[\Om^2+(2\pi f_g)^2]}{3}
+\frac{1-(-1)^{2N}\cos(2\pi f_gT)}{[\Om^2-(2\pi f_g)^2]^2}.
+\end{align}
+这是 (81)--(82)。在 $2\pi f_g=\Om$ 极限给 $s_g(\pi N)^2/4$ 和 $s_g(\pi N)^2/3$，对应 (83)。$2\pi$ 旋转在 $f_g=2\Om/(2\pi)$ 有零点，$\pi$ 旋转在这个频率仅受抑制。有限峰宽可以填充谷底。
+
+Jiang (111)--(112) 把带限白频噪积分截止于 $f_c$。当 $f_c\ll\Om/(2\pi)$，半整数 $N$ 时 $|D(0)|=2/\Om$，得 $\eps_z\simeq8\pi^2h_0f_c/\Om^2$。整数 $N$ 时 $D(0)=0$，展开得 $\eps_z\simeq32\pi^6 h_0 f_c^3 N^2/(3\Om^4)$（(113)）。更窄带下需保留静态失谐导致的四阶过旋。令 $z=2\pi\delta\nu$，$\langle z^2\rangle=(2\pi)^2\,2h_0 f_c$。有效角速度为 $\sqrt{\Om^2+z^2}$，整数圈角误差为 $\pi N z^2/\Om^2$，Gaussian 四阶矩给 $\eps_z\simeq48\pi^6h_0^2 f_c^2N^2/\Om^4$（(121)）。半整数圈主要受一阶倾轴的平方影响。低频 Haar 极限对应 (114)、(122)。图 11 的窄带交界 $f_c\simeq1.43h_0$ 源于整数圈两种领先幂次的竞争。
+
+\section{两光子阶梯与 Raman \texorpdfstring{$\Lambda$}{Lambda} 系统}
+\subsection{消除中间态}
+Jiang (87)--(91) 中 $\Delta_i$ 是单光子失谐，$\Delta=\Delta_1+\Delta_2$，$\delta=\Delta_1-\Delta_2$。将旋波后的三态哈密顿量变换到随两个光学相位转动的参考系，以 $\ket g,\ket e,\ket r$ 排列时有
+\begin{equation}
+\frac{H_{\rm lad}}{\hbar}
+=\frac12\begin{pmatrix}
+\Delta+\dot\phi_1+\dot\phi_2 & \Om_1&0\\
+\Om_1&-\delta-\dot\phi_1+\dot\phi_2&\Om_2\\
+0&\Om_2&-\Delta-\dot\phi_1-\dot\phi_2
+\end{pmatrix}.
+\end{equation}
+当 $|\delta|\gg|\Om_i|,|\Delta|,|\dot\phi_i|$ 且初始态位于端点子空间时，令 $\ii\dot c_e\simeq0$，得 $c_e\simeq(\Om_1c_g+\Om_2c_r)/\delta$。代回低能方程并去掉共同能移，得与 Jiang (92)--(95) 一致的
+\begin{equation}
+H_{\mathrm{lad},2}/\hbar=\frac{\widetilde\Om_0}{2}X-\frac{\Delta_++\dot\phi_1+\dot\phi_2}{2}Z,\quad
+\widetilde\Om_0=\frac{\Om_1\Om_2}{\delta},\quad
+\Delta_+=\Delta+\frac{\Om_1^2-\Om_2^2}{2\delta}.
+\end{equation}
+这里 $Z=\ket r\bra r-\ket g\bra g$，静态共振由 $\Delta_+=0$ 决定。两次吸收使净相位为 $\phi_1+\phi_2$。Jiang §IV D 假定两支独立，因而 $S_+=S_1+S_2$。将谱和及有效 Rabi 代入单光子滤波，即有 (96)--(99) 的白频噪与伺服峰结果。两个同谱独立驱动在弱噪声下误差约加倍。带限及准静态情况分别用谱和及方差和（(115)--(116)、(124)--(125)）。对整数圈的静态四阶误差，两个独立 Gaussian 的方差相加以后再平方。
+
+$\Lambda$ 结构的两支分别连接 $\ket g,\ket e$ 至 $\ket p$。以 $V_{pg}=\Om_1\ee^{\ii\phi_b}/2$、$V_{pe}=\Om_2\ee^{\ii\phi_r}/2$ 表示单光子耦合。消除中间态后 $H_{{\rm eff},ij}/\hbar\simeq -V_{ip}V_{pj}/\Delta$，$i,j\in\{g,e\}$。对角元为 $-|\Om_i|^2/(4\Delta)$，非对角元则为 $-\Om_2^*\Om_1\ee^{\ii(\phi_b-\phi_r)}/(4\Delta)$。一吸一发使相位为差值。Jiang (100)--(101) 的同源同路情形 $\phi_b=\phi_r$，公共相位导数在逻辑子空间正比于单位阵。一般地
+\begin{equation}
+S_\theta=S_{\phi_b}+S_{\phi_r}-2\operatorname{Re}S_{\phi_b\phi_r}.
+\label{eq:crossphase}
+\end{equation}
+不等传播时延使同一激光在差相位中留下 $4\sin^2(\pi f\Delta\tau)S_{\phi_L}$。实验光纤、AOM 或独立电子控制也能引入差相位。Oxford 用实测 Alice 差相位直接进入 \eqref{eq:fixh}，有效 Rabi 来自实际多个 $P_{1/2,3/2}$ 虚通道的矩阵元之和；Jiang 的独立阶梯加倍应用于原文模拟，Oxford 用其适配的净相位 PSD。
+
+\section{幅度误差、准静态拟合与差分光移}
+Jiang (126)--(129)、(138) 设 $r(t)=\delta I/I_0$，$\sigma_r^2=\int_\mathbb R S_r^{(2)}\dd f$。带限白模型 $S_r^{(2)}=h_I\mathbf1_{|f|\le f_c}$ 的方差为 $2h_If_c$。原文图 12 的 Ti:Sa 积分方差 $3.7\times10^{-6}$，主要功率低于 $10\,\mathrm{Hz}$，可近似为 MHz 旋转内的静态随机偏差。项目实测谱可能含更宽频段，先用相同总方差构造静态基准，同时用原谱的门滤波积分评估适用性。
+
+单光子幅度系数 $A=\sqrt{1+r}\simeq1+r/2$（Jiang (130)）。在共振时面积误差沿固定旋转轴，任意时域幅度扰动的精确结果为
+\begin{equation}
+\delta\alpha=\Om\int_0^T[A(t)-1]\dd t,\qquad
+\eps_z=\mathbb E\!\left[\sin^2(\delta\alpha/2)\right].
+\end{equation}
+弱噪声用 $\sin^2(\delta\alpha/2)\simeq\delta\alpha^2/4$，代入幅度映射和 \eqref{eq:sides}，得
+\begin{equation}
+\eps_{z,1}\simeq\frac{\Om^2}{16}\int_0^\infty S_r^{(1)}(f)|B(f)|^2\dd f
+\underset{f_cT\ll1}{\longrightarrow}\frac{\alpha^2\sigma_r^2}{16}
+=\frac{\pi^2N^2\sigma_r^2}{4}.
+\label{eq:rin1}
+\end{equation}
+即 Jiang (131)--(132)，Haar 平均乘 $2/3$。当带宽增大而总方差固定，$\sinc^2(\pi fT)$ 会减少高频噪声对总脉冲面积的贡献。
+
+两光子横向幅度乘 $A=\sqrt{(1+r_1)(1+r_2)}\simeq1+(r_1+r_2)/2$（Jiang (134)）。依同一推导，得到
+\begin{equation}
+\eps_{z,2}^{\rm area}\simeq\frac{\widetilde\Om_0^2}{16}
+\int_0^\infty\bigl[S_{r_1}^{(1)}+S_{r_2}^{(1)}+2\operatorname{Re}S_{r_1r_2}^{(1)}\bigr]|B|^2\dd f .
+\label{eq:rin2}
+\end{equation}
+独立慢变的两支得到 Jiang (137) 的 $\pi^2N^2(\sigma_{r_1}^2+\sigma_{r_2}^2)/4$。Oxford 默认两束完全共 RIN，因而 $A=1+r$，式 \eqref{eq:rin2} 中方括号为 $4S_r^{(1)}$。GTRI 的单束 E2 则遵式 \eqref{eq:rin1}。RIN 的横向面积噪声归属光路及其交叉谱，单光子与两光子门的区别由场对 Rabi 的幂次决定。
+
+Jiang (135) 给出 RIN 引起的差分 Stark 随机角频率 $z(t)=[\Om_1^2r_1(t)-\Om_2^2r_2(t)]/(2\delta)$，符号随 $Z$ 定义。静态名义补偿可归零 $\Delta_{+,0}$，仍可有随机差频。令 $zZ/2$ 进入式 \eqref{eq:angleerr}，计算态额外误差为 $\frac14\int S_z^{(1)}|D|^2\dd f$。在同一共振脉冲内，面积和倾轴的垂直误差沿两个正交 Bloch 轴，二阶分别累加。Jiang (136)--(137) 给出面积项，图 15 使用 (134) 的有效面积响应。即使密度矩阵的一阶正交分量不直接进入保真度，纵向扰动也能使二阶目标布居降低。例如等强独立两束的静态 $\pi$ 门满足 $z/\widetilde\Om_0=(r_1-r_2)/2$，同方差 $\sigma_r^2$ 时额外不保真度为 $\sigma_r^2/2$。这需要与重现图 15 的面积模型分开评估。
+
+Oxford SQ 的 $r$ 束为纯 $\pi$ 线偏振、$b$ 束为等强 $\sigma^\pm$ 线偏振（Oxford 笔记本的光束配置）。电子 $J=1/2$ 的共同光学分母近似下，单束的标量 Stark 项在两个逻辑态相同，矢量项与偏振圆分量成正比，因此两束各自的差分项为零。有限超精细分母及偏振杂质可留下小差分项。GTRI 的 $729\,\mathrm{nm}$ E2 采用直接共振载波投影，保留幅度和光学相位噪声。其 $532\,\mathrm{nm}$ ODF 的差分 DC 属于另一驱动。
+
+\section{谱拟合、滤波误差与 Jiang 动力学复现}
+同一份噪声记录可有两种频域表示。参数化谱保留白噪底、峰位和峰宽等少量参数，原谱保留仪器记录的局部结构。给定脉冲后，两种表示都可与同一个弱噪滤波核积分，所得差异体现谱形改变。Jiang 动力学复现则用论文定义的谱逐条生成随机记录，从含噪哈密顿量直接求末态并平均保真度。
+
+\input{jiang_fit_filter.tex}
+\input{jiang_paper_dynamics.tex}
+
+\subsubsection{原文图的参数与复现判据}
+\noindent
+\begin{tabular}{@{}p{.12\linewidth}p{.46\linewidth}p{.34\linewidth}@{}}
+\toprule
+原文图 & 主要参数与 PDF 页码 & 复现判据\\
+\midrule
+6 & PDF 13。$\Om/2\pi=1\,\mathrm{MHz}$，白频噪 $h_0$ 扫至约 $4\times 10^3\,\mathrm{Hz^2/Hz}$ & (79) 的线性误差和 (102)--(104) 的固定系演化。\\
+7 & PDF 13。扫 $f_g$，按 (41) 随 $f_g$ 改变 $\sigma_g$，保持 $h_g$ 和 $s_g$ 固定 & (81) 窄峰预测峰谷，带宽积分预测有限峰宽的残余。按 (83) 反推，原图的 $2\pi$ 共振峰高对应的 $s_g$ 约为 $1.35\times10^{-4}$，低于文字所称较大峰的拟合值。\\
+8 & PDF 14。扫 $s_g$，图注 $f_g=1.2\,\mathrm{MHz}$，正文另称 $234\,\mathrm{kHz}$ & 采用与误差量级相符的图注频率，检验弱噪区随峰功率线性。\\
+9、10 & PDF 14--15。独立同谱阶梯，$\Delta_1=-\Delta_2=2\pi\times5\,\mathrm{GHz}$，$\Om_1=\Om_2=2\pi\times100\,\mathrm{MHz}$ & 列明的频率对应 $\delta/\widetilde\Om_0=10^4$。原文同时注明 100，计算取列明的频率。比较 (96)、(98) 与三态传播。\\
+11 & PDF 16。固定 $h_0=3.18\,\mathrm{kHz^2/kHz}$，扫 $f_c$ & 带限积分及静态四阶项，检验 $\pi$ 与 $2\pi$ 的极限。\\
+14、15 & PDF 19--20。左列 $f_c=0.1\Om/(2\pi)$ 并扫 $\sigma_r$。右列固定 $\sigma_r=0.05$，取图轴范围扫 $f_c$ & (132)、(137) 的面积项与有限带宽平均。图 14 右列的图注同时出现固定 $10$ 倍频。按图轴扫截止频率。\\
+\bottomrule
+\end{tabular}
+
+误差幅值基准使用解析式的双边谱归一化。例如果以每束的 $\sigma_r=0.05$ 计算，式 (132) 给单光子 $\pi$、$2\pi$ 的不保真度 $1.54\times10^{-3}$、$6.17\times10^{-3}$，而原图 14(c,d) 的蓝线约为 $3.1\times10^{-3}$、$1.23\times10^{-2}$。在图 14(b) 的 $\sigma_r=0.1$ 处，式 (132) 给 $0.0247$，原图蓝线约为 $0.1$。这些图与式的幅值差异须单列。按式计算可直接由强度方差和旋转面积核检验。
+
+\input{jiang_results.tex}
+\begin{thebibliography}{9}
+\bibitem{Jiang2023} X. Jiang, J. Scott, M. Friesen, and M. Saffman,
+\emph{Sensitivity of quantum gate fidelity to laser phase and intensity noise},
+Phys. Rev. A \textbf{107}, 042611 (2023).
+\href{https://doi.org/10.1103/PhysRevA.107.042611}{DOI:10.1103/PhysRevA.107.042611}.
+\end{thebibliography}
+\end{document}

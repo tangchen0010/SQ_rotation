@@ -1,0 +1,196 @@
+\section{离子门蒙特卡洛与原文动力学的比较}
+
+\subsection{驱动参数与输入定义}
+Oxford 采用 $4.76113\,\mathrm{mW}$ 每束、$27\,\mathrm{\mu m}$ 束腰和 $\Delta_{P_{1/2}}/2\pi=-3\,\mathrm{THz}$ 的光学红失谐。工作点吸收 $b$ 光子并向 $r$ 受激发射。计算使用实际线偏振及两个 $P$ 精细结构流形。设 $g_{b,ei}$ 和 $g_{r,ej}$ 为带 Clebsch--Gordan、偏振和电场的单光子角 Rabi 频率。采用相同的光学失谐近似时，等效耦合矩阵元为
+\[
+H_{ji}/\hbar=\sum_e \frac{g_{r,ej}^*g_{b,ei}}{4\Delta_e},\qquad
+\Omega_{\rm R}=2|H_{ji}|/\hbar .
+\]
+计算还使用主模型的微运动载波缩放 $0.83$ 及有限离子位置光强。
+
+GTRI 的 $729\,\mathrm{nm}$ 脉冲是单场 E2 载波，下态为 $S_{1/2},m_J=1/2$，上态为 $D_{5/2},m_J=3/2$。按 $H_{E2}=-Q_{ab}\partial_a E_b/6$ 的笛卡尔四极矩约定，由实际选定的 $k\perp B$、$\epsilon\parallel B$ 和 $10\,\mathrm{\mu m}$ 束腰计算。为匹配 Clark 时序反推的 Rabi，模型束功率约 $92.7\,\mathrm{\mu W}$。
+
+\begin{center}
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+方案 & $\Omega/2\pi$ (kHz) & $T_{\pi/2},T_\pi$ ($\mu$s) & 首末旋转 & 内部翻转\\
+\midrule
+Oxford & 61.73189 & 4.04977，8.09954 & $R_x(\pi/2)$ & $R_x(\pi)$\\
+GTRI & 89.28571 & 2.8，5.6 & $R_x(\pi/2)$ & $R_y(\pi)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Alice 两份 SSB 表恢复为 Raman 差相位，\path{tr_dat0011.csv} 和 \path{tr_dat0012.csv} 恢复为 GTRI 的单光学相位代理。Oxford 用 \path{393_inloop_on.csv} 作为两束共强度 RIN。
+
+GTRI 的 729 强度谱来自 \path{729_on_1.70_0.05_0.001.csv} 与 \path{729_off.csv}，同时保留双比特模型实际使用的 393 代理做比较。笔记本还在相同 GTRI 工作点将 Chao 图 7 的三条 $1012\,\mathrm{nm}$ 相噪谱作为三种单场代理。\path{measured_sq_noise.py} 的 \path{physical_settings} 读取 Oxford 与 GTRI 已运行的主模型配置，调用各自 \path{build_sequence(config, 1)} 提取首离子的两个旋转命令。下述误差针对单次旋转，Bell 态制备不保真度由整条序列的联合传播给出。
+
+\subsection{离子蒙特卡洛的方法与实际代码}
+\label{sec:ion-mc}
+
+\subsubsection{实测谱到随机时域记录}
+对相噪由 SSB 电平 $L(f)$ 恢复 $S_\phi^{(1)}(f)=2\,10^{L(f)/10}$。对幅噪将 RIN 表换算为无量纲分数 $r(t)=\delta I(t)/I_0$ 的单边谱 $S_r^{(1)}(f)$。工作点模拟以原谱生成轨迹，拟合模型只参与弱噪滤波误差的计算。设 $q=\phi$ 或 $r$，将原谱的有效区间划分成 512 个频带，逐段在原采样频率间线性插值并精确积分频带功率
+\begin{equation}
+ P_j=\int_{f_{j-1/2}}^{f_{j+1/2}}S_q^{(1)}(f)\dd f,\qquad
+ \bar f_j=(f_{j-1/2}+f_{j+1/2})/2 .
+ \label{eq:ion-band-power}
+\end{equation}
+频带边缘在正频对数均匀。若原数据包含 $f=0$，零频至首个正频点作为一个有限宽度频带。在 \path{NoiseSpectrum.quadrature} 中，\path{_primitive} 给出线性插值 PSD 的累积积分，\path{np.diff} 取得各带功率。零功率带随后删除。
+
+\lstinputlisting[firstline=118,lastline=125,firstnumber=118,caption={实测谱的频带积分与代表频率，GTRI/noise\_model.py}]{../GTRI/noise_model.py}
+
+第 $\ell$ 条记录为
+\begin{equation}
+ q_\ell(t)=\sum_j\sqrt{2P_j}\cos(2\pi\bar f_jt+\vartheta_{j\ell}),
+ \qquad \vartheta_{j\ell}\overset{\rm iid}{\sim}{\rm Unif}(0,2\pi).
+ \label{eq:ion-synthesis}
+\end{equation}
+每个频带的相角在该脉冲内固定。对独立随机相角平均得
+\[
+ \mathbb E[q_\ell(t)]=0,\qquad
+ \mathbb E[q_\ell(t)q_\ell(t+\tau)]=\sum_j P_j\cos(2\pi\bar f_j\tau).
+\]
+因此 $\sum_jP_j$ 是带内方差。实际时域求值用系数 $c_j=\sqrt{2P_j}\cos\vartheta_{j\ell}$、$s_j=-\sqrt{2P_j}\sin\vartheta_{j\ell}$ 分别与余弦和正弦相乘。主计算保留默认的频带中点和固定振幅。随机种子由总种子 63129 与轨迹号组成，随后拆出两束 RIN 和相噪的随机子流。
+
+\lstinputlisting[firstline=246,lastline=261,firstnumber=246,caption={单条轨迹的谱分量与随机相角，GTRI/noise\_model.py}]{../GTRI/noise_model.py}
+
+轨迹从各自数据的频带内生成。Alice 是 $10\,\mathrm{Hz}$--$1\,\mathrm{MHz}$，729 相噪代理是 $1\,\mathrm{kHz}$--$1\,\mathrm{MHz}$，Chao 数字化输入是约 $40.016\,\mathrm{kHz}$--$10.004\,\mathrm{MHz}$。计算对频带之外赋零功率，因而这些误差对应不同的谱支持。时域求值保留 $f<1/T$ 的带内分量及每条有限长度记录的均值，慢分量可在单脉冲期间近似为静态噪声。常规实测谱的传播步长上限为 $20\,\mathrm{ns}$，噪声网格步长上限另取 $\min(20\,\mathrm{ns},1/(8f_{\max}))$，本组常规谱是在 $20\,\mathrm{ns}$ 范围内。网格包含 $0$ 和 $T$，由 \path{generate_segment_noise} 以 \path{ceil(T/dt)+1} 个等距点生成。
+
+\subsubsection{两种载波哈密顿量}
+令 $\chi$ 为命令的固定离子系旋转轴方位，$\Omega_0$ 为本节标定的名义角 Rabi 频率。在基 $\{\ket{\uparrow},\ket{\downarrow}\}$ 中，两个方案的局域载波写为
+\begin{equation}
+ \frac{H(t)}{\hbar}
+ =\frac{\Omega_0 A(t)}2
+ \begin{pmatrix}
+ 0 & \ee^{-\ii[\chi-\psi(t)]}\\
+ \ee^{+\ii[\chi-\psi(t)]} & 0
+ \end{pmatrix}
+ +\frac{\Delta(t)}{2}Z .
+ \label{eq:ion-carrier-H}
+\end{equation}
+本次载波计算将 $\Delta$ 设为零并逐项注入噪声。上三角元的命令相位由名义复矩阵元的相位和光学脉冲设置共同标定。
+
+在 Oxford 的 Raman 载波中，消除 $P$ 中间态之后，$\bra{\uparrow}H\ket{\downarrow}$ 含有吸收束 $b$ 的电场和受激发射束 $r$ 的共轭电场乘积。同一对光束的相位乘子是 $\ee^{\ii(\phi_b-\phi_r)}$，对应式 \eqref{eq:ion-carrier-H} 的 $\psi_{\rm Ox}=\phi_b-\phi_r$。Alice 数据已经是差相位。两束的场幅各按强度平方根变化，故
+\begin{equation}
+ A_{\rm Ox}(t)=\sqrt{[1+r_b(t)][1+r_r(t)]}.
+ \label{eq:ion-ox-rin}
+\end{equation}
+本组 RIN 输入共用一条强度记录，\path{beam_correlation=1}，即 $r_b=r_r=r$，于是 $A_{\rm Ox}=1+r$。发生非正强度时 \path{generate_segment_noise} 会报错。代码先令 \path{r2=r1.copy()}，再构造 \path{amplitude} 交给 Oxford 传播核。
+
+\lstinputlisting[firstline=345,lastline=356,firstnumber=345,caption={Oxford 两场强度乘子和相噪记录，GTRI/noise\_model.py}]{../GTRI/noise_model.py}
+
+GTRI 的 E2 矩阵元来自 $Q_{ab}\partial_a E_b$，平面波的梯度提供 $\ii k_a E_b$，因此耦合对单个 $729\,\mathrm{nm}$ 场幅为线性。$\psi_{\rm GTRI}=\phi_{729}$ 是这一场的相位，$A_{\rm GTRI}(t)=\sqrt{1+r_{729}(t)}$。即使输入采用 393 RIN 代理，GTRI 仍使用这一单场映射。GTRI 中点采样先插值 \path{relative_intensity_1}，再开平方。因此两种方案的线性耦合系数 $\beta=(\partial A/\partial r)_{r=0}$ 分别为 $1$ 和 $1/2$，完整传播直接保留式 \eqref{eq:ion-ox-rin} 或单场平方根。
+
+\lstinputlisting[firstline=229,lastline=236,firstnumber=229,caption={GTRI 单场幅度映射，GTRI/gate\_dynamics.py}]{../GTRI/gate_dynamics.py}
+
+\subsubsection{中点传播与保真度}
+对每段脉冲，生产求解器把总时长、名义脉冲结束时刻和噪声采样步长纳入网格。在每步中点采样 $r,\psi$ 并形成
+$\bm v=(\Omega_0 A\cos(\chi-\psi),\Omega_0 A\sin(\chi-\psi),\Delta)$。名义脉冲结束后横向分量置零。令 $\theta_k=|\bm v_k|\Delta t_k/2$，按
+\begin{equation}
+ V_k=\cos\theta_k I-\ii\,\frac{\sin\theta_k}{|\bm v_k|}\bm v_k\cdot\bm\sigma,
+ \qquad U_\ell(T)=V_{M-1}\cdots V_0
+ \label{eq:ion-solver}
+\end{equation}
+更新 SU(2) 传播。零生成元给出恒等算符。将累计传播写为 $aI-\ii(xX+yY+zZ)$ 后，代码用 Pauli 乘法的点积与叉积更新四个实系数，两套生产入口采用同一算法。
+
+\lstinputlisting[firstline=253,lastline=272,firstnumber=253,caption={Oxford 中点采样和局域传播，oxford/gate\_dynamics.py}]{../oxford/gate_dynamics.py}
+
+生产的 \path{single_qubit_unitary} 返回 $U_1\otimes U_2$。单离子测试将第二个旋转角设为零，取固定第二离子在 $\ket{\uparrow}$ 的子块 \path{[::2,::2]}。设理想旋转
+$U_{\rm target}=\exp[-\ii\alpha(\cos\chi\,X+\sin\chi\,Y)/2]$，误差传播 $W_\ell=U_{\rm target}^\dagger U_\ell(T)$。在固定参考系中定义
+\begin{align}
+ F_{z,\ell}&=|\bra{\downarrow} W_\ell\ket{\downarrow}|^2,
+ & 1-F_{z,\ell}&=|(W_\ell)_{01}|^2,\\
+ F_{{\rm Haar},\ell}&=\frac{|\Tr W_\ell|^2+2}{6},
+ & 1-F_{{\rm Haar},\ell}&=\frac23\left(|(W_\ell)_{01}|^2+[\operatorname{Im}(W_\ell)_{00}]^2\right).
+ \label{eq:ion-metrics}
+\end{align}
+用 $W_\ell$ 的 SU(2) 性质写出右侧两个小量，计算时可避免接近 1 的浮点数相减。基态指标读出给定初态的传输，Haar 指标对所有纯单比特输入态平均。512 条轨迹对 $1-F$ 取样本均值，标准误为样本标准差除以 $\sqrt{512}$。
+
+\lstinputlisting[firstline=211,lastline=230,firstnumber=211,caption={从输入谱到两种逐轨迹误差，measured\_sq\_noise.py}]{measured_sq_noise.py}
+
+Chao 单门表及 Rabi 扫描调用 \path{phase_rabi_scan.py} 的批量入口。各轨迹使用与 \path{generate_segment_noise} 相同的相噪子流和式 \eqref{eq:ion-band-power} 的频带权重，同步传播全部二维状态。用相同的噪声网格和生产求解器边界在中点插值，对噪声网格直接取样。其步长上限为 $\min(20\,\mathrm{ns},T/48,1/(16f_{\max}))$，Chao 的原工作点由最后一项给出约 $6.25\,\mathrm{ns}$。
+
+\lstinputlisting[firstline=86,lastline=98,firstnumber=86,caption={宽带相噪传播入口与步长约束，phase\_rabi\_scan.py}]{phase_rabi_scan.py}
+
+\subsection{原文动力学和离子蒙特卡洛的一致性}
+
+\subsubsection{共同的极限和差异}
+两种方法都用随机相位的傅里叶模式生成平稳噪声。逐条轨迹在旋波近似下解含时薛定谔方程，再平均态不保真度。Jiang 按 (104) 对正频等距谱的双边 PSD 赋振幅 $2\sqrt{S^{(2)}(f_j)\Delta f}$。离子计算对原始测量区间分对数频带，按式 \eqref{eq:ion-synthesis} 赋振幅 $\sqrt{2P_j}$。在同一频带及同一物理 PSD 概念下，$P_j\simeq 2S^{(2)}(f_j)\Delta f$，两种约定给出相同的带内方差与连续极限。本文的工作点用实际测量支持频带，原文的白频噪和白 RIN 拟合使用设定的模型带宽。
+
+单光子相噪在匹配 $\Omega_0$、$\psi(t)$ 与理想门参考系时，对应同一两态旋波哈密顿量。双光子相噪的原文复算保留阶梯中间态和有限失谐 (105)--(107)。其跃迁净相位是两个吸收过程的相位和，Oxford 采用两束 Raman 吸收和受激发射的差相位，且已经消除所有虚中间态。要核对两态传播，需匹配有效 Rabi、净相位时序或净相位的功率谱。中间态残余布居、有限失谐与差分 Stark 波动都可能使阶梯三态结果偏离这个两态极限。两束独立输入的相位 PSD 可相加。对于共源光束，须计算式 \eqref{eq:crossphase} 中的交叉谱或直接使用实测差相位。
+
+强度方面，原文数值复算按 (130) 的单光子线性项、(134) 的两光子面积项传播，额外用 (139) 合成带限 RIN。可将同一强度记录送入离子模型，用单场平方根或双场乘积逐轨迹核对。弱 RIN 下这两者分别回到相应线性面积项，两光子光束互不相关时还须接入两条独立记录。实际 Oxford 表的两束共用强度记录，适用式 \eqref{eq:ion-ox-rin} 的共模极限。两种方法用计算基态输入和相同理想末态时可直接对比，固定离子参考系 Haar 值另展示整个酉操作对旋转轴误差的敏感性。
+
+\subsubsection{逐轨迹核对与数值误差}
+\path{jiang_benchmark_results.json} 保存原文模型和两态离子映射的配对复算，共 352 个条件，每点 256 条记录。对生产代码选取 20 条相同记录直接回放，逐轨迹不保真度最大差 $2.64\times10^{-9}$。同一参考系的单光子相噪图 6、7、8 使用相同两态传播，在配对复算中逐点一致。图 9、10 的显式三态与有效两态平均误差最大绝对差分别为 $1.21\times10^{-5}$ 和 $1.23\times10^{-6}$。图 14、15 中线性近似分别与单场平方根、双场乘积对照，两模型在所复算条件下的最大均值绝对差分别为 $3.45\times10^{-4}$ 和 $1.22\times10^{-4}$。这些差值采用同一噪声记录，对应原文设置内可量化的模型偏差。
+
+使用式 \eqref{eq:frame} 的端点变换，将随相位系与固定系的高精度 ODE 比较，矩阵 Frobenius 范数最大差 $6.58\times10^{-13}$。生产核 $10\,\mathrm{ns}$ 步长与固定系 ODE 的最大范数差为 $1.16\times10^{-6}$。宽带相噪批量核的抽样时步检查和生产传播回放记录在 \path{phase_rabi_scan_results.json}，所检轨迹的最大绝对不保真度差为 $1.11\times10^{-16}$，减半步长改变量的最大相对均值为 $0.075\%$。前者核对实现，后者检查离散时间误差。
+
+\subsubsection{双比特序列的局域旋转与 QuTiP 求解核对}
+\label{sec:ion-sq-qutip}
+
+Oxford 和 GTRI 的主 Bell 态模拟在每个 SQ 段都调用各自 \path{gate_dynamics.py} 的 \path{_local_pulse_unitaries}，以 $U_1\otimes U_2$ 作用在双自旋上。第 6.2 节的孤立单门经 \path{single_qubit_unitary} 调用同一局域核，并从第二离子停止驱动的子块取 $U_1$。因此给定相同的脉冲、噪声片段与步长，两者使用相同的局域哈密顿量、中点采样和传播。全序列在每条试验中用 \path{StageNoisePlan} 将按 SQ 累计开启时间生成的同一记录分给首末 $\pi/2$ 和中间 $\pi$ 脉冲。孤立单门只生成自己的脉宽内的记录。全序列还要传播 SDF／ODF 并计算末态的 Bell 保真度，因而表中的单门不保真度与整序列不保真度有不同的物理定义。
+
+对已采样的噪声，在边界 $t_k,t_{k+1}$ 之间冻结中点哈密顿量。记 $H_k$ 为该区间的双自旋哈密顿量，已包含各离子的驱动窗口。令 $\mathcal H_k=H_k/\hbar$。QuTiP 的 \path{sesolve} 求 $\dot\psi=-\ii\mathcal H_k\psi$，以密度矩阵调用 \path{mesolve} 且 \path{c_ops=[]} 时求 $\dot\rho=-\ii[\mathcal H_k,\rho]$。同一区间的解为
+\begin{align}
+ V_k &= \exp[-\ii\mathcal H_k(t_{k+1}-t_k)],\\
+ \psi(t_{k+1}) &= V_k\psi(t_k), \qquad
+ \rho(t_{k+1})=V_k\rho(t_k)V_k^\dagger .
+\end{align}
+因此在同一个分段常数模型上，依时间顺序相乘的解析传播子 \eqref{eq:ion-solver} 与两个 ODE 求解器给出相同的物理演化。两种实现的差异来自数值积分容差和舍入。若在 \path{mesolve} 中加入散射、衰减等 Lindblad 塌缩算符，密度方程中还会出现耗散项，单一酉传播子无法给出该演化。
+
+用 \path{qutip_new} 中的 QuTiP 5.3 开发版复算两方案在 $K=1$ 的三个 SQ 段。每方案采用一条由 512 个谱带合成的连续开启时间记录，种子为 63129、轨迹号为 0，同时注入 393 in-loop RIN 和各自的锁定相噪谱。每个区间的 $H_k/\hbar$ 都取自生产 \path{single_qubit_hamiltonian} 的同一中点值。DOP853 逐区间推进，绝对与相对容差分别为 $2\times10^{-14}$ 与 $2\times10^{-13}$。由 \path{sesolve} 从 $I_4$ 推进得到 $U_{\rm SE}$，由 \path{mesolve} 从 $\rho_0=\ket{\downarrow\downarrow}\bra{\downarrow\downarrow}$ 得到 $\rho_{\rm ME}$。固定步长列与生产结果 $U_{\rm mid}$ 或 $\rho_{\rm mid}=U_{\rm mid}\rho_0U_{\rm mid}^\dagger$ 比较。
+
+另用同一记录的线性插值噪声重建连续时间的 $H(t)$。在每个 ODE 取样点先插值相位和幅度所用的噪声量，再套用 Oxford 的双场乘子或 GTRI 的单场平方根，得到连续插值参考 $U_{\rm cont}$。连续参考的内部步长上限从 $2\,\mathrm{ns}$ 降到 $1\,\mathrm{ns}$ 后，两方案的最大范数变化分别为 $3.18\times10^{-10}$ 和 $4.88\times10^{-13}$。下表给出各方案三个 SQ 段中的最大 Frobenius 范数差。前两列的生产步长上限为 $20\,\mathrm{ns}$，后三列横向比较生产中点步长上限。
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{同一分段常数 $H_k$} & \multicolumn{3}{c}{与连续参考的 $\|U_{\rm mid}-U_{\rm cont}\|_{\rm F}$}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-6}
+方案 & $\|U_{\rm SE}-U_{\rm mid}\|_{\rm F}$ & $\|\rho_{\rm ME}-\rho_{\rm mid}\|_{\rm F}$ & 20 ns & 10 ns & 5 ns\\
+\midrule
+Oxford & $1.17\times10^{-14}$ & $1.16\times10^{-14}$ & $5.64\times10^{-7}$ & $1.43\times10^{-7}$ & $5.98\times10^{-8}$\\
+GTRI   & $6.19\times10^{-15}$ & $5.81\times10^{-15}$ & $8.00\times10^{-6}$ & $2.63\times10^{-6}$ & $6.57\times10^{-7}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+同一离散 $H_k$ 的结果在数值精度内一致。与连续参考的差随时间步细化而下降，反映了中点冻结对连续调制的时间离散误差。若用 QuTiP 的数组系数复现生产离散模型，应把中点值按区间左边界对齐，令 \path{QobjEvo} 的 \path{order=0}，并在脉冲启停边界检查求解器步长。默认的三次样条会定义不同的区间内哈密顿量。逐区间积分也可明确保留这些边界。对于已采样且仅含酉演化的 SQ 蒙特卡洛，直接使用两个局域 SU(2) 矩阵的解析乘积即可。QuTiP 的连续求解可用来检查时步收敛，密度矩阵求解则适用于加入耗散的扩展。\href{https://qutip.readthedocs.io/en/qutip-5.2.x/apidoc/time_dep.html}{QuTiP 含时系数文档}
+
+\subsubsection{实测工作点与二阶理论的适用范围}
+表中列出计算基态输入的态不保真度。两种滤波分别把拟合模型和原谱代入式 \eqref{eq:fixfilter}、\eqref{eq:rin1}、\eqref{eq:rin2}。传播列采用式 \eqref{eq:ion-metrics}。笔记本另外列出 Haar 平均门误差。幅噪的慢噪基准为 $\alpha^2\beta^2\sigma_r^2/4$。
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+方案 & 输入 & 角度 & 拟合滤波 & 原谱滤波 & 传播 $1-F$\\
+\midrule
+Oxford & Alice lock & $\pi/2$ & $1.279\,10^{-4}$ & $1.213\,10^{-4}$ & $1.262\,10^{-4}$\\
+       &            & $\pi$ & $2.241\,10^{-5}$ & $1.653\,10^{-5}$ & $1.621\,10^{-5}$\\
+       & Alice unlock & $\pi/2$ & $1.264\,10^{-2}$ & $2.821\,10^{-2}$ & $2.904\,10^{-2}$\\
+       &              & $\pi$ & $1.058\,10^{-5}$ & $2.903\,10^{-5}$ & $2.698\,10^{-5}$\\
+       & 393 RIN & $\pi/2$ & $1.072\,10^{-5}$ & $2.733\,10^{-5}$ & $2.612\,10^{-5}$\\
+       &         & $\pi$ & $2.195\,10^{-5}$ & $1.051\,10^{-4}$ & $1.016\,10^{-4}$\\
+\midrule
+GTRI & 729 lock 相噪代理 & $\pi/2$ & $5.052\,10^{-3}$ & $4.165\,10^{-3}$ & $4.193\,10^{-3}$\\
+     &                & $\pi$ & $1.139\,10^{-2}$ & $7.250\,10^{-3}$ & $9.149\,10^{-3}$\\
+     & 729 unlock 相噪代理 & $\pi/2$ & $8.716\,10^{-3}$ & $1.161\,10^{-2}$ & $1.176\,10^{-2}$\\
+     &                  & $\pi$ & $4.312\,10^{-4}$ & $6.210\,10^{-4}$ & $6.017\,10^{-4}$\\
+     & 729 on RIN & $\pi/2$ & $1.514\,10^{-8}$ & $1.184\,10^{-8}$ & $1.171\,10^{-8}$\\
+     &            & $\pi$ & $3.050\,10^{-8}$ & $1.710\,10^{-8}$ & $1.520\,10^{-8}$\\
+     & 729 off RIN & $\pi/2$ & $1.831\,10^{-7}$ & $6.431\,10^{-7}$ & $6.240\,10^{-7}$\\
+     &             & $\pi$ & $3.753\,10^{-7}$ & $2.564\,10^{-6}$ & $2.467\,10^{-6}$\\
+     & 393 RIN 代理 & $\pi/2$ & $3.824\,10^{-6}$ & $6.955\,10^{-6}$ & $6.898\,10^{-6}$\\
+     &              & $\pi$ & $7.846\,10^{-6}$ & $2.678\,10^{-5}$ & $2.582\,10^{-5}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+较慢的共同 Raman 相位能改变 $\pi/2$ 输出态的方位角，却不改变理想 $\pi$ 的最终目标布居。这解释了 Alice unlock 的计算态误差相差约三个数量级，而固定参考系下 $\pi$ 的 Haar 平均误差约 $0.0714$。原始谱积分更能反映实际的噪声集中频带。GTRI 锁定相噪代理的 $\pi$ 门出现更明显的非线性响应。另用同种子 768 条轨迹将相位 RMS 依次乘 $0.125,0.25,0.5,1$，数值与原谱二阶滤波之比分别为 $1.07,1.08,1.14,1.33$。步长由 20 ns 改为 10 ns 后，全强度均值只改变 $8.93\times10^{-7}$。高频相位调制还会经 $\cos\phi\simeq1-\phi^2/2$ 改变平均驱动面积。该误差不在相噪的二阶态保真度核中。
+
+Oxford 的 SQ 线偏振逐束计算差分 Stark 系数均为零。改用有限超精细分母，$r,b$ 束的诊断值依次为 $-66.94$ 和 $-81.58\,\mathrm{Hz}$。若名义频移由调频补偿，两束强度完全相关且差分频移的强度导数未补偿，则 $\pi$ 脉冲的 RIN 倾轴误差上界量级为 $5.1\times10^{-10}$。计算采用虚跃迁矩阵元与假定质心失谐，测量到的失谐与光移补偿可改变该值。现有双比特模型仍采用共同分母近似，GTRI 的 $532\,\mathrm{nm}$ DC 仍只进 ODF。
+
+同一驱动的 $\pi/2$ 与 $\pi$ 应连续读取同一记录。轴命令和脉冲面积的变化已经进哈密顿量。独立地重抽两类脉冲会丢掉跨脉冲协方差，且影响回波末的目标态相位。GTRI 带包络的 ODF 噪声以实际完整脉宽切片，包含两端渐变。以单臂 $T=12/\sqrt K\,\mu{\rm s}$、每端 $t_r=3.2/\sqrt K\,\mu{\rm s}$ 为例，$2K$ 臂的总记录为 $24\sqrt K\,\mu{\rm s}$，强度等效面积为 $17.6\sqrt K\,\mu{\rm s}$。后者只用于积分和静态近似，有限频率滤波保留 $p(t)$ 和真实时间跨度。当前采样按光束累计开启时间推进。若噪声在光束关闭期间仍自由演化，改用完整时序取样。

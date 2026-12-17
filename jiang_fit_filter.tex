@@ -1,0 +1,181 @@
+\subsection{相位谱与幅度谱的拟合公式及结果}
+\label{sec:actual-spectrum-fit}
+
+对相位测量先转换 PSD。设普通频率 $f>0$，仪器单边带相噪读数为 $L_{\rm dB}(f)$。Jiang (11) 给出 $\delta\nu=\dot\phi/(2\pi)$，因此式 \eqref{eq:differentiation} 在本节实际使用的形式为
+\begin{equation}
+S_\phi^{(1)}(f)=2\,10^{L_{\rm dB}(f)/10},\qquad
+S_{\delta\nu}^{(2)}(f)=\frac{f^2 S_\phi^{(1)}(f)}2 .
+\label{eq:actual-conversion}
+\end{equation}
+第一项单位为 $\mathrm{rad^2/Hz}$，第二项单位为 $\mathrm{Hz^2/Hz}$。Alice 输入已是 Raman 差相位，GTRI 的两份 729 代理是单光学相位。Chao 图 7 的三条曲线来自 $1012\,\mathrm{nm}$ 激光，按相位 PSD 的数值作为 $729\,\mathrm{nm}$ 驱动的假设输入。三类相噪数据的拟合和误差积分分别使用各自的有效频带。Alice 为 $10\,\mathrm{Hz}$ 至 $1\,\mathrm{MHz}$，729 代理为 $1\,\mathrm{kHz}$ 至 $1\,\mathrm{MHz}$，Chao 约为 $40.016\,\mathrm{kHz}$ 至 $10.004\,\mathrm{MHz}$。\href{https://arxiv.org/html/2407.19642v2\#A3}{Chao 附录 C、图 7}
+
+\paragraph{伺服相噪。}
+Jiang §II D 的式 (39) 对一个峰使用 $h_g,s_g,f_g,\sigma_g$，项目允许 $M=0,1,2$ 个这样的镜像峰对。拟合公式为
+\begin{equation}
+S_{\delta\nu,\mathrm{fit}}^{(2)}(f)=h_0+
+\sum_{j=1}^{M} h_{g,j}\!
+\left[
+ \exp\!\left(-\frac{(f-f_{g,j})^2}{2\sigma_{g,j}^2}\right)
++\exp\!\left(-\frac{(f+f_{g,j})^2}{2\sigma_{g,j}^2}\right)
+\right].
+\label{eq:actual-servo-fit}
+\end{equation}
+$h_0$ 是白频噪底，$h_{g,j}$ 是正、负两支 Gaussian 各自的峰高，$f_{g,j}>0$ 是正频峰的位置，$\sigma_{g,j}$ 是标准差。在窄峰范围内，将频率噪声 PSD 除以近似常数 $f_{g,j}^2$，再积分正、负两支相位谱，得到 $s_{g,j}\simeq\sqrt{8\pi}\,\sigma_{g,j}h_{g,j}/f_{g,j}^2$，即 Jiang (39)、(41) 所用的峰功率标尺。本文表列 $h_{g,j}$，滤波中使用完整曲线积分，适用于所拟合的宽峰。
+
+\texttt{fit\_phase} 先在支持带内取 450 个对数等距频率。先线性插值单边相位谱，再按式 \eqref{eq:actual-conversion} 转成双边频率谱。拟合对数参数并取指数，可使底噪、峰高、中心和峰宽为正。最小二乘残差为
+\[
+d_i=\ln S_{\delta\nu,\mathrm{fit}}^{(2)}(f_i)
+     -\ln S_{\delta\nu,\mathrm{raw}}^{(2)}(f_i).
+\]
+这样给每段同样宽的对数频率区间相近的权重，也让相对误差相同的大小谱值有相近代价。从原始峰及分散的频率位置多点启动，并分别保存各峰数下的最优残差。记 $\mathrm{MSE}=\sum_i d_i^2/n$、$n=450$ 和参数数目 $k=1+3M$，用 $\mathrm{BIC}=n\ln(\mathrm{MSE})+k\ln n$ 选择模型。表里的对数 RMS 是 $(10/\ln 10)\sqrt{\mathrm{MSE}}$。以下是采样、参数化、残差定义和最终选择的实际实现。
+
+\lstinputlisting[firstline=63,lastline=83,firstnumber=63,caption={频噪拟合的采样与残差，\texttt{measured\_sq\_noise.py}}]{measured_sq_noise.py}
+\lstinputlisting[firstline=99,lastline=107,firstnumber=99,caption={最小二乘与 BIC 选模，\texttt{measured\_sq\_noise.py}}]{measured_sq_noise.py}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+输入谱 & $h_0$ & 对数 RMS (dB) & 相位方差比 & 两个 $(f_g,\sigma_g,h_g)$ 元组\\
+\midrule
+Alice lock & $2.50\times10^{-8}$ & 12.68 & 1.173 & $(29.09,6.92,2.596)$\\
+           & & & & $(548.1,116.2,38.75)$\\
+Alice unlock & $9.11\times10^{-5}$ & 4.92 & 0.447 & $(0.408,0.116,3.239)$\\
+             & & & & $(544.6,175.7,9.666)$\\
+729 lock 代理 & $5.83\times10^{-5}$ & 4.40 & 1.105 & $(232.0,44.6,9652)$\\
+             & & & & $(737.4,150.0,255.4)$\\
+729 unlock 代理 & $6.048$ & 3.72 & 0.751 & $(7.63,2.15,77.47)$\\
+               & & & & $(29.81,8.31,32.62)$\\
+Chao free-running & $2.463$ & 1.46 & 0.851 & $(40.016,12.38,693.9)$\\
+                  & & & & $(40.016,544.8,38.98)$\\
+Chao FB & $2.558$ & 2.17 & 0.721 & $(40.016,520.6,47.81)$\\
+        & & & & $(142.51,19.60,1218)$\\
+Chao FB+FF & $4.176$ & 2.07 & 0.685 & $(40.016,14.59,260.5)$\\
+           & & & & $(9607.9,2926.4,96.99)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$h_0$ 和 $h_g$ 的单位为 $\mathrm{Hz^2/Hz}$，$f_g,\sigma_g$ 的单位为 $\mathrm{kHz}$。相位方差比为两条相位 PSD 在相同输入带内的积分之比（拟合／原谱）。七份相噪数据均选择两个峰。锁定 Alice 的对数 RMS 较大，Alice unlock 的拟合相位方差约为原谱的 $45\%$。Chao 中有几个 Gaussian 的中心触及读图低频边界，宽 Gaussian 也能拟合高频平台转成频率谱后的抬升。此类分量参数描述受限频带的谱形，不能由峰形拟合推知缺测频段的 PSD。
+
+\paragraph{幅度噪声。}
+定义 $r=\delta I/I_0$。本项目的 RIN 文件直接恢复单边相对强度起伏谱 $S_r^{(1)}$，单位为 $\mathrm{Hz^{-1}}$。对照 Jiang (129)、(138) 的双边带限白噪声
+\[
+ S_{r,\mathrm{fit}}^{(2)}(f)=h_I\,\mathbf 1_{|f|\le f_c},\qquad
+ \sigma_r^2=2h_I f_c .
+\]
+原始数据的方差和二阶频率矩分别为
+\[
+\sigma_r^2=\int S_{r,\mathrm{raw}}^{(1)}(f)\,\dd f,\qquad
+M_2=\int f^2 S_{r,\mathrm{raw}}^{(1)}(f)\,\dd f,
+\]
+两个积分均在实测频带内。等效单边白谱是 $2h_I$，它在 $[0,f_c]$ 的二阶频率矩为 $2h_I f_c^3/3$。同时匹配方差和 $M_2$ 得到
+\begin{equation}
+f_c=\sqrt{\frac{3M_2}{\sigma_r^2}},\qquad h_I=\frac{\sigma_r^2}{2f_c}.
+\label{eq:actual-rin-fit}
+\end{equation}
+这一步是谱矩匹配。对于短脉冲，$\sinc^2(\pi fT)=1-(\pi fT)^2/3+\cdots$，因此方差和二阶频率矩决定幅噪面积滤波的前两项。若谱包含窄峰或噪声功率延伸到 $1/T$ 附近，仍需计算完整谱重叠。
+
+\lstinputlisting[firstline=110,lastline=117,firstnumber=110,caption={带限白 RIN 的谱矩匹配，\texttt{measured\_sq\_noise.py}}]{measured_sq_noise.py}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+实测 RIN & $\sigma_r$ & 等效 $f_c$ (MHz) & 双边 $h_I$ ($\mathrm{Hz^{-1}}$)\\
+\midrule
+393 in-loop & $0.9391\%$ & 0.5996 & $7.354\times10^{-11}$\\
+729 on & $0.1159\%$ & 2.4065 & $2.790\times10^{-13}$\\
+729 off & $0.2088\%$ & 0.6211 & $3.511\times10^{-12}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Jiang 的门误差公式及实测谱滤波代码}
+\label{sec:actual-filter-code}
+
+\paragraph{伺服相噪的原文结果。}
+Jiang §IV C 的式 (77)、(78) 使用两边对称的频率噪声谱 $S_{\delta\nu}^{(2)}$，在正频半轴积分，并取 $T=2\pi N/\Omega_0$、$2N$ 为正整数。这里 $\Omega_0$ 为单光子角 Rabi 频率，$N=1/2,1$ 分别对应 $\pi,2\pi$ 脉冲。定义 $q=2\pi f$ 和 $G(f)=1-(-1)^{2N}\cos(qT)$，原文结果写为
+\begin{align}
+\epsilon_z^{\mathrm{J}} &=
+4\pi^2\int_0^\infty S_{\delta\nu}^{(2)}(f)
+\frac{\Omega_0^2 G(f)}{(\Omega_0^2-q^2)^2}\,\dd f ,
+&&\text{Jiang (77)},\\
+\overline\epsilon^{\mathrm{J}} &=
+\frac{8\pi^2}{3}\int_0^\infty S_{\delta\nu}^{(2)}(f)
+\frac{(\Omega_0^2+q^2)G(f)}{(\Omega_0^2-q^2)^2}\,\dd f ,
+&&\text{Jiang (78)}.
+\end{align}
+Jiang (80) 将窄峰的正频半轴功率近似为 $(s_g f_g^2/2)\delta(f-f_g)$。写 $q_g=2\pi f_g$，则单光子基态和态平均误差为
+\begin{align}
+\epsilon_{z,1}^{\mathrm{J,servo}} &\simeq
+2s_g(\pi f_g\Omega_0)^2
+\frac{1-(-1)^{2N}\cos(q_gT)}{(\Omega_0^2-q_g^2)^2},
+&&\text{Jiang (81)},\\
+\overline\epsilon_{1}^{\mathrm{J,servo}} &\simeq
+\frac{4\pi^2s_g f_g^2(\Omega_0^2+q_g^2)}{3}
+\frac{1-(-1)^{2N}\cos(q_gT)}{(\Omega_0^2-q_g^2)^2},
+&&\text{Jiang (82)} .
+\end{align}
+在 $q_g\to\Omega_0$ 的极限，式 (83) 给出 $\epsilon_{z,1}=s_g(\pi N)^2/4$ 和 $\overline\epsilon_1=s_g(\pi N)^2/3$。原文 §IV D 的双光子阶梯在大失谐消除且补偿名义光移后，以 $\widetilde\Omega_0=\Omega_1\Omega_2/\delta$ 为有效角 Rabi 频率。独立激光的净相位为 $\phi_1+\phi_2$，故每束各有一项。令 $T=2\pi N/\widetilde\Omega_0$、$q_{g,i}=2\pi f_{g,i}$，双光子对应公式为
+\begin{align}
+\epsilon_{z,2}^{\mathrm{J,servo}} &\simeq
+\sum_{i=1}^2 2s_{g,i}(\pi f_{g,i}\widetilde\Omega_0)^2
+\frac{1-(-1)^{2N}\cos(q_{g,i}T)}{(\widetilde\Omega_0^2-q_{g,i}^2)^2},
+&&\text{Jiang (98)},\\
+\overline\epsilon_{2}^{\mathrm{J,servo}} &\simeq
+\sum_{i=1}^2 \frac{4\pi^2s_{g,i}f_{g,i}^2(\widetilde\Omega_0^2+q_{g,i}^2)}{3}
+\frac{1-(-1)^{2N}\cos(q_{g,i}T)}{(\widetilde\Omega_0^2-q_{g,i}^2)^2},
+&&\text{Jiang (99)}.
+\end{align}
+对于频率谱中的无限带宽白底，Jiang (79)、(96)、(97) 分别为
+\[
+(\epsilon_{z,1}^{\mathrm J},\overline\epsilon_1^{\mathrm J})=
+\frac{\pi^3 N h_0}{\Omega_0}(1,4/3),\qquad
+(\epsilon_{z,2}^{\mathrm J},\overline\epsilon_2^{\mathrm J})=
+\frac{\pi^3 N (h_1+h_2)}{\widetilde\Omega_0}(1,4/3).
+\]
+这里的白频噪是相位扰动的来源，幅度噪声的白谱见下段。独立阶梯的相噪相加条件见 §IV D。Oxford 单门使用实际 Raman 差相位，式 \eqref{eq:crossphase} 已包含共模相消，测得的 Alice 差相位谱直接用于滤波。对于任意转角的固定离子参考系及其 Haar 指标，项目采用式 \eqref{eq:fixfilter} 的固定系核。原文随动系的态平均公式，以及 $\pi/2$ 脉冲计算态误差的端点处理，见式 \eqref{eq:fixfilter} 前后的推导。
+
+\paragraph{白幅噪的原文结果。}
+在 Jiang §VII，单光子小噪声时 $\Omega(t)\simeq\Omega_0(1+r/2)$（式 (130)）。双光子阶梯的横向 Rabi 为
+\begin{equation}
+\widetilde\Omega(t)\simeq\widetilde\Omega_0(1+r_1/2+r_2/2),
+\qquad \text{Jiang (134)}.
+\end{equation}
+当 $f_cT\ll1$，强度起伏在一次脉冲内近似常数。对于总转角 $\alpha=2\pi N$ 和特定计算态输入，原文的面积误差是
+\begin{align}
+\epsilon_{z,1}^{\mathrm{J,RIN}}&\simeq
+\frac{\pi^2N^2\sigma_r^2}{4}, &&\text{Jiang (132)},\\
+\epsilon_{z,2}^{\mathrm{J,RIN}}&\simeq
+\frac{\pi^2N^2(\sigma_{r_1}^2+\sigma_{r_2}^2)}{4},
+&&\text{Jiang (137)} .
+\end{align}
+第二式取两束独立。若束间强度相关，横向面积项需要保留式 \eqref{eq:rin2} 的交叉谱。Jiang (135) 同时给出阶梯的 RIN 差分 Stark 项 $[\Omega_1^2r_1(t)-\Omega_2^2r_2(t)]/(2\delta)$。式 (137) 和文中宽带 RIN 数值基准提取的是面积通道。项目的 Oxford 光学矩阵元和 GTRI E2 载波保留哪些光移项，见前节。单、双光子面积核在有限带宽下分别是式 \eqref{eq:rin1}、\eqref{eq:rin2} 的积分核，Haar 面积误差等于基态面积误差的 $2/3$。当使用等效白模型时，将 $S_{r,\mathrm{fit}}^{(1)}=2h_I$ 在 $0\le f\le f_c$ 内代入积分。当 $f_cT$ 小，$|B(f)|^2$ 近似为 $T^2$，回到原文的准静态式。$f_cT$ 增大时，快速涨落在有限脉冲面积中受到平均。
+
+\paragraph{拟合滤波与原谱滤波。}
+两者分别以拟合或原始 PSD 为输入，使用同一个实际脉冲时长、Rabi 频率和固定离子系滤波核。以普通频率做积分，代码使用单边谱。在相噪时把 $\Omega_0$ 或相应的等效角 Rabi 统一记作 $\Omega$；对幅噪令 $\beta=1$（Oxford 两束共强度噪声）或 $\beta=1/2$（GTRI 单光子），则代码返回
+\begin{align}
+\bigl(\epsilon_z,\overline\epsilon\bigr)_{\phi}
+&=\frac{\Omega^2}{4}\int S_\phi^{(1)}
+\bigl(|C|^2,\tfrac23(|C|^2+|D|^2)\bigr)\,\dd f,\\
+\bigl(\epsilon_z,\overline\epsilon\bigr)_{r}
+&=\frac{\Omega^2\beta^2}{4}\int S_r^{(1)}
+\bigl(|B|^2,\tfrac23|B|^2\bigr)\,\dd f.
+\label{eq:actual-filters}
+\end{align}
+这里 $B,C,D$ 是前文定义的有限矩形脉冲 Fourier 核。代码中的 sinc 写作
+\[
+\texttt{np.sinc(f*duration)}=\frac{\sin(\pi fT)}{\pi fT}.
+\]
+将 $B$ 在 $f\pm\Omega/(2\pi)$ 计算后取半和及除以 $2\ii$ 的差，可稳定求 $C,D$，也包含 $f$ 恰等于 Rabi 频率的情形。
+
+\lstinputlisting[firstline=120,lastline=142,firstnumber=120,caption={有限脉冲核与二阶单边积分，\texttt{measured\_sq\_noise.py}}]{measured_sq_noise.py}
+
+原谱在原有频点与 16001 点的线性细网格的并集上，用线性插值构造 $S^{(1)}_{\rm raw}$，积分两端取输入最低和最高频点。拟合相噪在相同范围以 16001 个对数节点重建式 \eqref{eq:actual-servo-fit}，再乘 $2/f^2$ 恢复为相位 PSD。拟合 RIN 用新的白谱支撑 $[0,f_c]$，按式 \eqref{eq:actual-rin-fit} 给定的 $f_c$ 和 $2h_I$ 在 16001 个等距节点上计算。两条数值流程都乘上式 \eqref{eq:actual-filters} 的核后作梯形积分。拟合保留所设模型的宽趋势或谱矩，原谱保留测量的尖峰、凹陷及局部谱形。谱矩匹配或全带 RMS 较小，只约束整体谱的某些性质。$1-F$ 的差异取决于误差核响应较强频率处的 PSD 差值。
+
+\lstinputlisting[firstline=236,lastline=259,firstnumber=236,caption={建立拟合谱与原谱积分网格并调用同一核，\texttt{measured\_sq\_noise.py}}]{measured_sq_noise.py}
+
+Chao 工作点和宽范围 Rabi 扫描同样调用 \texttt{filter\_errors}。它们在 \texttt{phase\_rabi\_scan.py} 中通过 \texttt{phase\_filter\_grids} 建立原谱和拟合谱网格。当使用宽频谱且最长脉宽使核振荡更密时，线性网格按最长脉冲加密。以下代码保留线性网格与原始频点的并集，必要时也把细节点加入拟合谱的积分网格。固定工作点由笔记本分别将 \texttt{raw\_grid}、\texttt{fit\_grid} 展开传入同一个过滤器。
+
+\lstinputlisting[firstline=112,lastline=124,firstnumber=112,caption={Chao 和 Rabi 扫描的积分网格，\texttt{phase\_rabi\_scan.py}}]{phase_rabi_scan.py}

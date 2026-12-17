@@ -1,0 +1,790 @@
+{
+  "rows": [
+    {
+      "scheme": "Oxford",
+      "source": "alice lock.csv",
+      "label": "Alice lock",
+      "component": "phase",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 61731.886205140916,
+      "duration_us": 4.049770959034466,
+      "n_mc": 512,
+      "z_fit": 0.00012789487776457988,
+      "z_raw_filter": 0.00012130281730317998,
+      "z_MC": 0.000126231845099951,
+      "z_SEM": 8.490440618513933e-06,
+      "haar_fit": 0.00017052650368610655,
+      "haar_raw_filter": 0.00016173708973757332,
+      "haar_MC": 0.00016846542726443132,
+      "haar_SEM": 1.125566998892503e-05
+    },
+    {
+      "scheme": "Oxford",
+      "source": "alice lock.csv",
+      "label": "Alice lock",
+      "component": "phase",
+      "angle_over_pi": 1.0,
+      "axis": "X",
+      "omega_over_2pi_Hz": 61731.886205140916,
+      "duration_us": 8.099541918068931,
+      "n_mc": 512,
+      "z_fit": 2.2413206872148603e-05,
+      "z_raw_filter": 1.6527814299610935e-05,
+      "z_MC": 1.620533925880017e-05,
+      "z_SEM": 1.055266210566542e-06,
+      "haar_fit": 0.00034968449474757977,
+      "haar_raw_filter": 0.00032788155886037695,
+      "haar_MC": 0.0003424529727655875,
+      "haar_SEM": 2.1864819707423354e-05
+    },
+    {
+      "scheme": "Oxford",
+      "source": "alice unlock.csv",
+      "label": "Alice unlock",
+      "component": "phase",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 61731.886205140916,
+      "duration_us": 4.049770959034466,
+      "n_mc": 512,
+      "z_fit": 0.012634527107080915,
+      "z_raw_filter": 0.028212871015114487,
+      "z_MC": 0.029041841887451465,
+      "z_SEM": 0.0017139236331764713,
+      "haar_fit": 0.01684603614277455,
+      "haar_raw_filter": 0.03761716135348599,
+      "haar_MC": 0.037276579550925296,
+      "haar_SEM": 0.002119959262256264
+    },
+    {
+      "scheme": "Oxford",
+      "source": "alice unlock.csv",
+      "label": "Alice unlock",
+      "component": "phase",
+      "angle_over_pi": 1.0,
+      "axis": "X",
+      "omega_over_2pi_Hz": 61731.886205140916,
+      "duration_us": 8.099541918068931,
+      "n_mc": 512,
+      "z_fit": 1.0584169944173433e-05,
+      "z_raw_filter": 2.9025735114315622e-05,
+      "z_MC": 2.698313693529585e-05,
+      "z_SEM": 1.6046220797737494e-06,
+      "haar_fit": 0.03369445305172699,
+      "haar_raw_filter": 0.0752179914593011,
+      "haar_MC": 0.07136857034515118,
+      "haar_SEM": 0.00390818500342113
+    },
+    {
+      "scheme": "Oxford",
+      "source": "393_inloop_on.csv",
+      "label": "393 in-loop",
+      "component": "rin",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 61731.886205140916,
+      "duration_us": 4.049770959034466,
+      "n_mc": 512,
+      "z_fit": 1.0717237946019392e-05,
+      "z_raw_filter": 2.7332291906284543e-05,
+      "z_MC": 2.6116552279579787e-05,
+      "z_SEM": 1.5112541767698507e-06,
+      "haar_fit": 7.14482529734626e-06,
+      "haar_raw_filter": 1.822152793752303e-05,
+      "haar_MC": 1.741103485305319e-05,
+      "haar_SEM": 1.0075027845132336e-06,
+      "jiang_quasistatic_z": 5.439548275454127e-05
+    },
+    {
+      "scheme": "Oxford",
+      "source": "393_inloop_on.csv",
+      "label": "393 in-loop",
+      "component": "rin",
+      "angle_over_pi": 1.0,
+      "axis": "X",
+      "omega_over_2pi_Hz": 61731.886205140916,
+      "duration_us": 8.099541918068931,
+      "n_mc": 512,
+      "z_fit": 2.194744374129145e-05,
+      "z_raw_filter": 0.00010511171406334496,
+      "z_MC": 0.00010154708386434012,
+      "z_SEM": 6.109733165987417e-06,
+      "haar_fit": 1.4631629160860969e-05,
+      "haar_raw_filter": 7.007447604222996e-05,
+      "haar_MC": 6.769805590956008e-05,
+      "haar_SEM": 4.073155443991611e-06,
+      "jiang_quasistatic_z": 0.00021758193101816507
+    },
+    {
+      "scheme": "GTRI",
+      "source": "tr_dat0011.csv",
+      "label": "729 lock proxy",
+      "component": "phase",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 2.7999999999999994,
+      "n_mc": 512,
+      "z_fit": 0.005051732139490504,
+      "z_raw_filter": 0.0041652930457057,
+      "z_MC": 0.004192677928914843,
+      "z_SEM": 0.0002308128172472037,
+      "haar_fit": 0.0067356428526540064,
+      "haar_raw_filter": 0.005553724060940934,
+      "haar_MC": 0.0053929280173918605,
+      "haar_SEM": 0.0002281878321907204
+    },
+    {
+      "scheme": "GTRI",
+      "source": "tr_dat0011.csv",
+      "label": "729 lock proxy",
+      "component": "phase",
+      "angle_over_pi": 1.0,
+      "axis": "Y",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 5.599999999999999,
+      "n_mc": 512,
+      "z_fit": 0.011394013560416435,
+      "z_raw_filter": 0.007250181074477971,
+      "z_MC": 0.009148775871552254,
+      "z_SEM": 0.00046389968127230933,
+      "haar_fit": 0.010048113870906749,
+      "haar_raw_filter": 0.0067709617398726985,
+      "haar_MC": 0.007917407656327542,
+      "haar_SEM": 0.00033055022852343546
+    },
+    {
+      "scheme": "GTRI",
+      "source": "tr_dat0012.csv",
+      "label": "729 unlock proxy",
+      "component": "phase",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 2.7999999999999994,
+      "n_mc": 512,
+      "z_fit": 0.008716107517133202,
+      "z_raw_filter": 0.011611638156326829,
+      "z_MC": 0.011762705252534568,
+      "z_SEM": 0.0007274961122456414,
+      "haar_fit": 0.011621476689510935,
+      "haar_raw_filter": 0.015482184208435772,
+      "haar_MC": 0.01540125424038779,
+      "haar_SEM": 0.0009384347412813727
+    },
+    {
+      "scheme": "GTRI",
+      "source": "tr_dat0012.csv",
+      "label": "729 unlock proxy",
+      "component": "phase",
+      "angle_over_pi": 1.0,
+      "axis": "Y",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 5.599999999999999,
+      "n_mc": 512,
+      "z_fit": 0.00043122544075736456,
+      "z_raw_filter": 0.000621009688480607,
+      "z_MC": 0.0006016519298513071,
+      "z_SEM": 4.116022505335479e-05,
+      "haar_fit": 0.023421656222873784,
+      "haar_raw_filter": 0.031221150047113247,
+      "haar_MC": 0.03029537761425891,
+      "haar_SEM": 0.0017899932786729067
+    },
+    {
+      "scheme": "GTRI",
+      "source": "729_on_1.70_0.05_0.001.csv",
+      "label": "729 intensity on",
+      "component": "rin",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 2.7999999999999994,
+      "n_mc": 512,
+      "z_fit": 1.5140484465791568e-08,
+      "z_raw_filter": 1.1842886432206536e-08,
+      "z_MC": 1.170856331065008e-08,
+      "z_SEM": 7.443272267693336e-10,
+      "haar_fit": 1.0093656310527715e-08,
+      "haar_raw_filter": 7.895257621471026e-09,
+      "haar_MC": 7.80570887376672e-09,
+      "haar_SEM": 4.962181511795556e-10,
+      "jiang_quasistatic_z": 2.0707731149404283e-07
+    },
+    {
+      "scheme": "GTRI",
+      "source": "729_on_1.70_0.05_0.001.csv",
+      "label": "729 intensity on",
+      "component": "rin",
+      "angle_over_pi": 1.0,
+      "axis": "Y",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 5.599999999999999,
+      "n_mc": 512,
+      "z_fit": 3.050074996588321e-08,
+      "z_raw_filter": 1.709863703716055e-08,
+      "z_MC": 1.5201414712178173e-08,
+      "z_SEM": 8.248947207557285e-10,
+      "haar_fit": 2.033383331058881e-08,
+      "haar_raw_filter": 1.1399091358107034e-08,
+      "haar_MC": 1.0134276474785448e-08,
+      "haar_SEM": 5.499298138371524e-10,
+      "jiang_quasistatic_z": 8.283092459761713e-07
+    },
+    {
+      "scheme": "GTRI",
+      "source": "729_off.csv",
+      "label": "729 intensity off",
+      "component": "rin",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 2.7999999999999994,
+      "n_mc": 512,
+      "z_fit": 1.8307123432733685e-07,
+      "z_raw_filter": 6.430778027846047e-07,
+      "z_MC": 6.24029907896249e-07,
+      "z_SEM": 3.338196569996324e-08,
+      "haar_fit": 1.220474895515579e-07,
+      "haar_raw_filter": 4.287185351897365e-07,
+      "haar_MC": 4.1601993859749935e-07,
+      "haar_SEM": 2.225464379997549e-08,
+      "jiang_quasistatic_z": 6.725696440782183e-07
+    },
+    {
+      "scheme": "GTRI",
+      "source": "729_off.csv",
+      "label": "729 intensity off",
+      "component": "rin",
+      "angle_over_pi": 1.0,
+      "axis": "Y",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 5.599999999999999,
+      "n_mc": 512,
+      "z_fit": 3.7534952673817064e-07,
+      "z_raw_filter": 2.5639982617272353e-06,
+      "z_MC": 2.466646560569311e-06,
+      "z_SEM": 1.3205752527021585e-07,
+      "haar_fit": 2.502330178254471e-07,
+      "haar_raw_filter": 1.7093321744848227e-06,
+      "haar_MC": 1.6444310403795405e-06,
+      "haar_SEM": 8.803835018014389e-08,
+      "jiang_quasistatic_z": 2.6902785763128733e-06
+    },
+    {
+      "scheme": "GTRI",
+      "source": "393_inloop_on.csv",
+      "label": "393 proxy in Bell simulation",
+      "component": "rin",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 2.7999999999999994,
+      "n_mc": 512,
+      "z_fit": 3.823925570973343e-06,
+      "z_raw_filter": 6.9554783624950025e-06,
+      "z_MC": 6.897754373908559e-06,
+      "z_SEM": 4.226506751503654e-07,
+      "haar_fit": 2.5492837139822287e-06,
+      "haar_raw_filter": 4.636985574996667e-06,
+      "haar_MC": 4.598502915939039e-06,
+      "haar_SEM": 2.8176711676691023e-07,
+      "jiang_quasistatic_z": 1.3598870688635317e-05
+    },
+    {
+      "scheme": "GTRI",
+      "source": "393_inloop_on.csv",
+      "label": "393 proxy in Bell simulation",
+      "component": "rin",
+      "angle_over_pi": 1.0,
+      "axis": "Y",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 5.599999999999999,
+      "n_mc": 512,
+      "z_fit": 7.846331964358921e-06,
+      "z_raw_filter": 2.6777617171464262e-05,
+      "z_MC": 2.5823315777446922e-05,
+      "z_SEM": 1.5361043374896187e-06,
+      "haar_fit": 5.2308879762392815e-06,
+      "haar_raw_filter": 1.7851744780976166e-05,
+      "haar_MC": 1.7215543851631285e-05,
+      "haar_SEM": 1.0240695583264126e-06,
+      "jiang_quasistatic_z": 5.439548275454127e-05
+    },
+    {
+      "scheme": "GTRI",
+      "source": "LOCK FIBER DELAY PHASE NOISE.csv",
+      "label": "hifi 729 lock",
+      "component": "phase",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 2.7999999999999994,
+      "n_mc": 512,
+      "z_fit": 0.0002603267183609376,
+      "z_raw_filter": 0.0002494545047873254,
+      "z_MC": 0.0002604623913750972,
+      "z_SEM": 1.602024081140928e-05,
+      "haar_fit": 0.00034710229114791677,
+      "haar_raw_filter": 0.00033260600638310053,
+      "haar_MC": 0.0003348331996559971,
+      "haar_SEM": 1.8538075156667152e-05
+    },
+    {
+      "scheme": "GTRI",
+      "source": "LOCK FIBER DELAY PHASE NOISE.csv",
+      "label": "hifi 729 lock",
+      "component": "phase",
+      "angle_over_pi": 1.0,
+      "axis": "Y",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 5.599999999999999,
+      "n_mc": 512,
+      "z_fit": 0.00046271551958481055,
+      "z_raw_filter": 0.0004818932965271772,
+      "z_MC": 0.0004862313728712385,
+      "z_SEM": 3.0000813904563684e-05,
+      "haar_fit": 0.0008257152755409197,
+      "haar_raw_filter": 0.0007871688343935096,
+      "haar_MC": 0.0007762637684438346,
+      "haar_SEM": 3.50963513918754e-05
+    },
+    {
+      "scheme": "GTRI",
+      "source": "FREE RUN FIBER DELAY PHASE NOISE.csv",
+      "label": "hifi 729 unlock",
+      "component": "phase",
+      "angle_over_pi": 0.5,
+      "axis": "X",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 2.7999999999999994,
+      "n_mc": 512,
+      "z_fit": 0.014885066653072552,
+      "z_raw_filter": 0.01774950342844312,
+      "z_MC": 0.016669246587696487,
+      "z_SEM": 0.0010687978295035984,
+      "haar_fit": 0.019846755537430073,
+      "haar_raw_filter": 0.02366600457125749,
+      "haar_MC": 0.021489278303090532,
+      "haar_SEM": 0.0013337099367508906
+    },
+    {
+      "scheme": "GTRI",
+      "source": "FREE RUN FIBER DELAY PHASE NOISE.csv",
+      "label": "hifi 729 unlock",
+      "component": "phase",
+      "angle_over_pi": 1.0,
+      "axis": "Y",
+      "omega_over_2pi_Hz": 89285.7142857143,
+      "duration_us": 5.599999999999999,
+      "n_mc": 512,
+      "z_fit": 0.003375721857088231,
+      "z_raw_filter": 0.003793183175389002,
+      "z_MC": 0.0036773234814231563,
+      "z_SEM": 0.00022449405896191046,
+      "haar_fit": 0.04109408186040279,
+      "haar_raw_filter": 0.04890908373439885,
+      "haar_MC": 0.04293898315605174,
+      "haar_SEM": 0.00249627008746507
+    }
+  ],
+  "spectra": [
+    {
+      "scheme": "Oxford",
+      "label": "Alice lock",
+      "component": "phase",
+      "source": "alice lock.csv",
+      "rms": 0.02263915325192338,
+      "fit": {
+        "white_hz": 2.5017968655259883e-08,
+        "bumps": [
+          {
+            "height_hz": 2.596174355670056,
+            "center_hz": 29085.925735892153,
+            "sigma_hz": 6917.437743688747,
+            "narrow_bump_s_g": 0.00010642245249748972
+          },
+          {
+            "height_hz": 38.748503992250484,
+            "center_hz": 548130.582770398,
+            "sigma_hz": 116190.91180457131,
+            "narrow_bump_s_g": 7.512404452210163e-05
+          }
+        ],
+        "log_rms_db": 12.684919183563345,
+        "bic": 1007.4397899143225,
+        "frequency_min_hz": 10.0,
+        "frequency_max_hz": 1000000.0
+      },
+      "support_hz": [
+        10.0,
+        1000000.0
+      ],
+      "fit_variance": 0.0006013737328404364
+    },
+    {
+      "scheme": "Oxford",
+      "label": "Alice unlock",
+      "component": "phase",
+      "source": "alice unlock.csv",
+      "rms": 0.33634998876871397,
+      "fit": {
+        "white_hz": 9.108894133278449e-05,
+        "bumps": [
+          {
+            "height_hz": 3.2391302534046345,
+            "center_hz": 407.8705871485426,
+            "sigma_hz": 115.70078737157928,
+            "narrow_bump_s_g": 0.011293794484536409
+          },
+          {
+            "height_hz": 9.66558683786256,
+            "center_hz": 544609.33281292,
+            "sigma_hz": 175703.3297815603,
+            "narrow_bump_s_g": 2.8705028995304107e-05
+          }
+        ],
+        "log_rms_db": 4.915921656316461,
+        "bic": 154.29867970453685,
+        "frequency_min_hz": 10.0,
+        "frequency_max_hz": 1000000.0
+      },
+      "support_hz": [
+        10.0,
+        1000000.0
+      ],
+      "fit_variance": 0.05057974975934265
+    },
+    {
+      "scheme": "Oxford",
+      "label": "393 in-loop",
+      "component": "rin",
+      "source": "393_inloop_on.csv",
+      "rms": 0.009390560960868306,
+      "fit": {
+        "variance": 8.818263515978389e-05,
+        "h_I_two_sided_per_Hz": 7.353818537578116e-11,
+        "f_c_Hz": 599570.3776831682,
+        "effective_model": "Eq. (138), variance and second spectral moment matched"
+      },
+      "support_hz": [
+        0.0,
+        3001404.0
+      ],
+      "fit_variance": 8.818263515978389e-05
+    },
+    {
+      "scheme": "GTRI",
+      "label": "729 lock proxy",
+      "component": "phase",
+      "source": "tr_dat0011.csv",
+      "rms": 0.20450704250967272,
+      "fit": {
+        "white_hz": 5.8256258607374656e-05,
+        "bumps": [
+          {
+            "height_hz": 9652.38264787004,
+            "center_hz": 232028.8083213741,
+            "sigma_hz": 44637.93498692114,
+            "narrow_bump_s_g": 0.04012127596785281
+          },
+          {
+            "height_hz": 255.37477076972175,
+            "center_hz": 737416.758229821,
+            "sigma_hz": 150020.78933989702,
+            "narrow_bump_s_g": 0.0003532021673586109
+          }
+        ],
+        "log_rms_db": 4.398460632114509,
+        "bic": 54.19651114320777,
+        "frequency_min_hz": 1000.0,
+        "frequency_max_hz": 1000000.0
+      },
+      "support_hz": [
+        1000.0,
+        1000000.0
+      ],
+      "fit_variance": 0.046212276240421
+    },
+    {
+      "scheme": "GTRI",
+      "label": "729 unlock proxy",
+      "component": "phase",
+      "source": "tr_dat0012.csv",
+      "rms": 0.2158784430088772,
+      "fit": {
+        "white_hz": 6.048100970287799,
+        "bumps": [
+          {
+            "height_hz": 77.47117797022116,
+            "center_hz": 7627.48200894746,
+            "sigma_hz": 2153.06099078359,
+            "narrow_bump_s_g": 0.014373218840523635
+          },
+          {
+            "height_hz": 32.624081766374516,
+            "center_hz": 29813.762727320656,
+            "sigma_hz": 8312.114229090868,
+            "narrow_bump_s_g": 0.0015294530434117348
+          }
+        ],
+        "log_rms_db": 3.7195561092645733,
+        "bic": -96.68874776330671,
+        "frequency_min_hz": 1000.0,
+        "frequency_max_hz": 1000000.0
+      },
+      "support_hz": [
+        1000.0,
+        1000000.0
+      ],
+      "fit_variance": 0.03498228343968179
+    },
+    {
+      "scheme": "GTRI",
+      "label": "729 intensity on",
+      "component": "rin",
+      "source": "729_on_1.70_0.05_0.001.csv",
+      "rms": 0.001158794361216505,
+      "fit": {
+        "variance": 1.3428043715871679e-06,
+        "h_I_two_sided_per_Hz": 2.789992656771354e-13,
+        "f_c_Hz": 2406465.7810624726,
+        "effective_model": "Eq. (138), variance and second spectral moment matched"
+      },
+      "support_hz": [
+        0.0,
+        3001404.0
+      ],
+      "fit_variance": 1.3428043715871674e-06
+    },
+    {
+      "scheme": "GTRI",
+      "label": "729 intensity off",
+      "component": "rin",
+      "source": "729_off.csv",
+      "rms": 0.0020883762483983334,
+      "fit": {
+        "variance": 4.361315354874299e-06,
+        "h_I_two_sided_per_Hz": 3.510881345643719e-12,
+        "f_c_Hz": 621114.03455514,
+        "effective_model": "Eq. (138), variance and second spectral moment matched"
+      },
+      "support_hz": [
+        0.0,
+        3001404.0
+      ],
+      "fit_variance": 4.3613153548742994e-06
+    },
+    {
+      "scheme": "GTRI",
+      "label": "393 proxy in Bell simulation",
+      "component": "rin",
+      "source": "393_inloop_on.csv",
+      "rms": 0.009390560960868306,
+      "fit": {
+        "variance": 8.818263515978389e-05,
+        "h_I_two_sided_per_Hz": 7.353818537578116e-11,
+        "f_c_Hz": 599570.3776831682,
+        "effective_model": "Eq. (138), variance and second spectral moment matched"
+      },
+      "support_hz": [
+        0.0,
+        3001404.0
+      ],
+      "fit_variance": 8.818263515978389e-05
+    },
+    {
+      "scheme": "GTRI",
+      "label": "hifi 729 lock",
+      "component": "phase",
+      "source": "LOCK FIBER DELAY PHASE NOISE.csv",
+      "rms": 0.03998179172867068,
+      "fit": {
+        "white_hz": 1.372399175595292,
+        "bumps": [
+          {
+            "height_hz": 40.72124077905994,
+            "center_hz": 97900.40451573113,
+            "sigma_hz": 24418.948897821854,
+            "narrow_bump_s_g": 0.0005201144573747618
+          },
+          {
+            "height_hz": 145.78158704310263,
+            "center_hz": 419842.9782148383,
+            "sigma_hz": 112503.5960895273,
+            "narrow_bump_s_g": 0.0004664608722412251
+          }
+        ],
+        "log_rms_db": 3.0104351018187017,
+        "bic": -265.5513599805402,
+        "frequency_min_hz": 10000.0,
+        "frequency_max_hz": 1963253.546622538
+      },
+      "support_hz": [
+        10000.0,
+        1963253.546622538
+      ],
+      "fit_variance": 0.0016447053584419
+    },
+    {
+      "scheme": "GTRI",
+      "label": "hifi 729 unlock",
+      "component": "phase",
+      "source": "FREE RUN FIBER DELAY PHASE NOISE.csv",
+      "rms": 0.2680739291981093,
+      "fit": {
+        "white_hz": 2.2127939165128416,
+        "bumps": [
+          {
+            "height_hz": 256.8355520494645,
+            "center_hz": 10000.000000000027,
+            "sigma_hz": 20330.882331500998,
+            "narrow_bump_s_g": 0.26177688571937996
+          },
+          {
+            "height_hz": 25.51546329983125,
+            "center_hz": 10000.000000000062,
+            "sigma_hz": 335691.1485883458,
+            "narrow_bump_s_g": 0.4294012243207336
+          }
+        ],
+        "log_rms_db": 2.0281100014489706,
+        "bic": -597.334807620771,
+        "frequency_min_hz": 10000.0,
+        "frequency_max_hz": 1963253.546622538
+      },
+      "support_hz": [
+        10000.0,
+        1963253.546622538
+      ],
+      "fit_variance": 0.060337729576686566
+    }
+  ],
+  "settings": {
+    "n_mc": 512,
+    "n_frequency": 512,
+    "seed": 63129,
+    "baseline_step_ns": 20.0
+  },
+  "noise": "Exact fixed ion frame evolution. Phase spectra already describe the effective drive phase.",
+  "reference_frame_check": [
+    {
+      "scheme": "Oxford",
+      "angle_over_pi": 0.5,
+      "after_endpoint_transform_error": 4.5160293428087664e-13,
+      "production_10ns_error": 4.842997581553813e-07,
+      "without_endpoint_transform_difference": 0.3207316903321855
+    },
+    {
+      "scheme": "Oxford",
+      "angle_over_pi": 1.0,
+      "after_endpoint_transform_error": 4.2179070680533073e-13,
+      "production_10ns_error": 1.1582480123521413e-06,
+      "without_endpoint_transform_difference": 0.45728955512528
+    },
+    {
+      "scheme": "GTRI",
+      "angle_over_pi": 0.5,
+      "after_endpoint_transform_error": 6.579992305885363e-13,
+      "production_10ns_error": 7.454761583631047e-07,
+      "without_endpoint_transform_difference": 0.2610543677156315
+    },
+    {
+      "scheme": "GTRI",
+      "angle_over_pi": 1.0,
+      "after_endpoint_transform_error": 5.163110796991914e-13,
+      "production_10ns_error": 4.546775829606086e-07,
+      "without_endpoint_transform_difference": 0.29004386750867533
+    }
+  ],
+  "GTRI_729_locked_pi_phase_strength_check": [
+    {
+      "phase_rms_scale": 0.125,
+      "dt_ns": 20.0,
+      "n_mc": 768,
+      "theory": 0.00011328408092943124,
+      "MC": 0.00012135674337061468,
+      "SEM": 6.187099927007261e-06,
+      "MC_over_filter": 1.0712603428032592
+    },
+    {
+      "phase_rms_scale": 0.25,
+      "dt_ns": 20.0,
+      "n_mc": 768,
+      "theory": 0.00045313632371772497,
+      "MC": 0.0004914204390844794,
+      "SEM": 2.4779752886880553e-05,
+      "MC_over_filter": 1.0844869708361826
+    },
+    {
+      "phase_rms_scale": 0.5,
+      "dt_ns": 20.0,
+      "n_mc": 768,
+      "theory": 0.0018125452948708999,
+      "MC": 0.0020597495111755524,
+      "SEM": 9.996652806281667e-05,
+      "MC_over_filter": 1.136385124832017
+    },
+    {
+      "phase_rms_scale": 1.0,
+      "dt_ns": 20.0,
+      "n_mc": 768,
+      "theory": 0.0072501811794835995,
+      "MC": 0.009632147896072833,
+      "SEM": 0.0004290240679921419,
+      "MC_over_filter": 1.3285389230450777
+    },
+    {
+      "phase_rms_scale": 1.0,
+      "dt_ns": 10.0,
+      "n_mc": 768,
+      "theory": 0.0072501811794835995,
+      "MC": 0.009633040426478933,
+      "SEM": 0.0004290583636931471,
+      "MC_over_filter": 1.3286620276108816
+    }
+  ],
+  "Oxford_SQ_Stark_audit": [
+    {
+      "beam": "r",
+      "linear_polarization": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "common_denominator_differential_Hz": 0.0,
+      "finite_denominator_differential_Hz": -66.9402310703575
+    },
+    {
+      "beam": "b",
+      "linear_polarization": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "common_denominator_differential_Hz": 0.0,
+      "finite_denominator_differential_Hz": -81.57631506989048
+    }
+  ],
+  "source_sha256": {
+    "SQ rotation/measured_sq_noise.py": "2d40e160b71d7ff40f94578a85a50971c9f044f25ab0cb0eb53a11e7f9fe1a71",
+    "hifi_729_noise.py": "562a69040d82e0d6d97891720f43cb76fab0260b6c8ac8fa222bf73bbad77a99",
+    "oxford/gate_dynamics.py": "2b0a86ef2f399d4d31a6b29b7a2acef6aff98bf17e6f71025c88afc459506d52",
+    "oxford/results/noise_mc_continuous.json": "7a2164baff2ec8dc65ecadc1ce8d35640774f7fd8f481fdc1c30dc86f49118f2",
+    "GTRI/gate_dynamics.py": "87ae97b3748b65d16a41f4c01dc70b4a1665b9595dc4b2277c6912b38e852e21",
+    "GTRI/results/noise_mc_continuous.json": "0f44a32dad94213d87fd478fe5fe087925f0c4567988c6b91e41e88b79bb5596",
+    "GTRI/noise_model.py": "0c610d9b2721248900176d03430ecb2cc0f8008123055e96955f6c7bc44fec43",
+    "oxford/parameters.py": "26c9ec5b1dd4b91649384b0eb5ea1ec16797062bec76c46c6a337cce9734984e",
+    "oxford/verify_oxford_dc.py": "b844f3325c813a9142bb66f7fc3c71bf8057048a9cc00f6d8e39186050aecf3f",
+    "data/alice lock.csv": "ccd13d8c5e6a6fa17345bf6ba01e585cb1cd6d382048ccc9f9f001a90e9e6db5",
+    "data/alice unlock.csv": "66c8fac8363350cd72224eb5087d013b6ef3ded29799a815b8719b17712d8d08",
+    "data/393_inloop_on.csv": "2d9141d30757199221437c7f167d4fb8449848bec9e964a57e18635bbf55a1d5",
+    "data/tr_dat0011.csv": "44d0b29b94f7667faa480c9703f90b6074dd3c50615c4c157d28ddc32882de9d",
+    "data/tr_dat0012.csv": "c7127168f32eb2b459a6e9ccb098b8f02d585e7b46e4f5cd47fd0ed0097b84a1",
+    "data/729_on_1.70_0.05_0.001.csv": "bcf148c9fab762a33e39419b157d47926852b4d5303af9c225cd1a2d22f1a855",
+    "data/729_off.csv": "f93cf3a6717a9aa496eca7f11f6e47591c8ea42e32192d3c8b3d2d79998e87c9",
+    "data/hifi 729/LOCK FIBER DELAY PHASE NOISE.csv": "c42a083bcb11add34734efc8afe948227607011822fc01d1a37aa07a51abf81d",
+    "data/hifi 729/FREE RUN FIBER DELAY PHASE NOISE.csv": "a4399bf3d561bc0fd849c911a31ed98eac78e321f2b45028a0e67ff2bf1cf965"
+  }
+}

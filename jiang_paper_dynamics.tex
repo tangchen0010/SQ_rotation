@@ -1,0 +1,101 @@
+\subsection{Jiang 动力学模型的复算与代码}
+\label{sec:jiang-paper-dynamics}
+
+Jiang 第 V A、V B 节按随机实现逐条求解含时薛定谔方程。第 VI 节将频噪带宽缩窄，第 VII 节用随机强度调制 Rabi 频率。复算入口为 \texttt{jiang\_benchmark.py}。下面的代码清单直接摘取该脚本使用的实现。原文使用的数值积分器和随机种子未给出。项目采用可复查的中点传播和固定随机种子，复算原文指定的哈密顿量和统计量。\cite{Jiang2023}
+
+\subsubsection{从模型 PSD 合成随机驱动}
+
+原文式 (104) 为相噪实现，式 (139) 为相对强度噪声实现。统一写为
+\begin{equation}
+ q_\ell(t_k)=\sum_{j=1}^{M/2}
+   2\sqrt{S_q^{(2)}(f_j)\Delta f}\,
+   \cos(2\pi f_jt_k+\vartheta_{j,\ell}),\qquad
+ \vartheta_{j,\ell}\sim\operatorname{Unif}[0,2\pi).
+ \label{eq:jiang-paper-noisetrace}
+\end{equation}
+其中 $q=\phi$ 或 $r=\delta I/I_0$，$f_j=j\Delta f$，每个谱线、轨迹和独立驱动分别取随机相角。原文第 V A 节取 $\Delta f=1/T_{\rm grid}$，采样间隔 $T_{\rm grid}/M$，白频噪的数值收敛测试用 $M\simeq 10^3$、$f_{M/2}=10\,\mathrm{MHz}$。$T_{\rm grid}$ 是频率网格对应的时间尺度。复算直接在实际脉冲 $0\le t\le t_{\rm p}$ 上求值，$t_{\rm p}=\alpha/\Omega$，求解步长与谱线间距分别设置。由 $S_\phi^{(2)}=S_{\delta\nu}^{(2)}/f^2$，均匀格上用 $f_j$ 处的单边 PSD 乘 $\Delta f$ 来近似白频噪 $h_0$ 的频带功率，得 $P_j=2h_0\Delta f/f_j^2$。最小正频点为 $\Delta f$。对白 RIN 采用式 (138) 的双边底 $h_I=\sigma_r^2/(2f_c)$，若正频均分为 $n$ 带，则 $P_j=\sigma_r^2/n$。因而扫描 $f_c$ 时可固定 $\sigma_r$，改变的只是同一方差的频率分布。
+
+\lstinputlisting[firstline=147,lastline=170,firstnumber=147,
+  caption={Jiang 复算中的原谱线求和、白频噪与白 RIN 实现}]{jiang_benchmark.py}
+
+\texttt{powers} 存单边相位或 RIN 功率，所以系数 $\sqrt{2P_j}$ 等于原文的 $2\sqrt{S_q^{(2)}(f_j)\Delta f}$。两次矩阵乘法实现余弦和角公式。白频噪每支取 500 个正频点，$\Delta f=20\,\mathrm{kHz}$。对扫描中约 kHz 宽的伺服峰，用等概率分位谱点替代这张均匀网格。式 (41) 给出窄峰相位方差 $s_g\simeq\sqrt{8\pi}\sigma_g h_g/f_g^2$，因此用 $P_j=s_g/n$，按标准正态分位
+\begin{equation}
+ f_j=f_g+\sigma_g\Phi^{-1}\!\left(\frac{j-\tfrac12}{n}\right)
+\end{equation}
+代表 $n=96$ 个等功率子带。这在 $f_g\gg\sigma_g$ 的窄峰输入下近似了正频谱，在扫描时仍能解析比均匀格间距窄的谱峰。图 7 和图 10 的复算固定 $h_g$、$s_g$，随中心频率更新 $\sigma_g$。图 8 则取图注的 $f_g=1.2\,\mathrm{MHz}$，固定参考宽度并扫描 $s_g$。该数值选择与原文正文另列的 $234\,\mathrm{kHz}$ 分别保存在结果中。
+
+\lstinputlisting[firstline=180,lastline=185,firstnumber=180,
+  caption={伺服峰的等功率分位采样}]{jiang_benchmark.py}
+
+\subsubsection{单光子两态传播与带限频噪}
+
+Jiang 式 (60) 在与无噪载波固定的旋转系中作旋波近似。其式 (102)、(103) 对 $(c_g,c_e)$ 给出
+\begin{equation}
+ i\dot c_g=\frac{\Omega_0}{2}e^{-i\phi(t)}c_e,\qquad
+ i\dot c_e=\frac{\Omega_0}{2}e^{i\phi(t)}c_g ,
+ \qquad (c_g,c_e)(0)=(1,0).
+ \label{eq:jiang-paper-two}
+\end{equation}
+相噪改变横向旋转轴。脚本上三角元采用 $e^{+i\phi}$，把光相位符号约定反过来以对齐离子驱动。原文的独立均匀随机相角使噪声过程在整条轨迹 $\phi\mapsto-\phi$ 下分布不变，统计比较须保持符号约定自洽。幅噪时将 $\Omega_0$ 换成 $\Omega_0 A(t)$。若选用相位随动参考系，则可取实耦合并在对角元加入等效失谐。对图 11 的带限白频噪，\texttt{\_quasistatic\_detuning\_samples} 先采样 $\delta\nu(t)$，再由 $\dot\phi=2\pi\delta\nu$ 积分同一组谐波以构造固定参考系对照。积分常数取 $\phi(0)=0$。这里的 $\pi$ 与 $2\pi$ 理想目标均为计算基态，端点的 $Z$ 相位只影响目标上的整体相位。叠加态目标或任意输入的平均门保真度需要显式处理端点变换。
+
+\lstinputlisting[firstline=192,lastline=208,firstnumber=192,
+  caption={两态中点 Hamiltonian 的批量 SU(2) 传播}]{jiang_benchmark.py}
+
+代码依次以相邻采样的平均值构造中点相位、Rabi 幅度和失谐。令中点处 $H_k/\hbar=\bm v_k\cdot\bm\sigma/2$，冻结后的时间步 $\Delta t_k$ 对应
+\begin{equation}
+ u_k=\cos q_k\,I-i\frac{\Delta t_k}{2}
+       \operatorname{sinc}(q_k)\,\bm v_k\cdot\bm\sigma,\qquad
+ q_k=|\bm v_k|\Delta t_k/2,\qquad
+ \operatorname{sinc}(q)=\frac{\sin q}{q}.
+\end{equation}
+\texttt{numpy.sinc} 以 $\pi$ 归一化，故实参为 $q_k/\pi$。对角元和上三角元决定整个 SU(2) 矩阵。代码把所有轨迹的 $(x,y)$ 按时间顺序更新，以实际末态在理想目标正交态上的投影概率返回误差。基准脚本的时间网格最多 $2\,\mathrm{ns}$ 一步且至少 128 步，显式两光子相噪的三态支路再把步数乘以 4。图 11 的变动量是 $f_c$。二阶带限理论对应原文式 (111)，极窄带的静态高斯解来自式 (117)--(120)，图中同时给出式 (121) 的展开，用来分辨 $2\pi$ 旋转的高阶残差。
+
+\subsubsection{两光子阶梯的显式中间态}
+
+Jiang 第 V B 节用 Rydberg 阶梯 $\lvert g\rangle\to\lvert e\rangle\to\lvert r\rangle$，两支激光的噪声独立且同谱。原文式 (89) 在有序基 $\{\lvert g\rangle,\lvert e\rangle,\lvert r\rangle\}$ 中为
+\begin{equation}
+ \frac{H'}{\hbar}=\frac12
+ \begin{pmatrix}
+   \Delta & \Omega_1e^{i\phi_1} & 0\\
+   \Omega_1e^{-i\phi_1} & -\delta & \Omega_2 e^{i\phi_2}\\
+   0 & \Omega_2e^{-i\phi_2} & -\Delta
+ \end{pmatrix},\qquad
+ \Delta=\Delta_1+\Delta_2,\qquad
+ \delta=\Delta_1-\Delta_2 .
+ \label{eq:jiang-paper-three}
+\end{equation}
+移除该矩阵的对角漂移后，两个上三角元分别获得 $e^{i\Delta_1t}$ 和 $e^{i\Delta_2t}$，得到原文式 (105)--(107)。复算取原文列明的 $\Delta_1=-\Delta_2=2\pi\times5\,\mathrm{GHz}$、$\Omega_1=\Omega_2=2\pi\times100\,\mathrm{MHz}$。于是 $\Delta=0$，$\delta=2\pi\times10\,\mathrm{GHz}$，$\widetilde\Omega_0=\Omega_1\Omega_2/\delta=2\pi\times1\,\mathrm{MHz}$。按这些列明的频率求得 $\delta/\widetilde\Omega_0=10^4$，而正文另给出 100。项目用前者做数值复算。较大失谐使中间态占据较小，三态代码仍跟踪该占据和有限失谐修正。
+
+\lstinputlisting[firstline=218,lastline=233,firstnumber=218,
+  caption={式 (89) 的三态对角化、逐步相位变换和泄漏误差}]{jiang_benchmark.py}
+
+在每步冻结相位时，零相位矩阵 $H'_0$ 与含相位矩阵 $H'_k$ 通过对角酉变换联系：
+\begin{equation}
+ \begin{aligned}
+ D_k&=\operatorname{diag}(1,e^{-i\phi_{1,k}},e^{-i(\phi_{1,k}+\phi_{2,k})}),\\
+ H'_k&=D_kH'_0D_k^\dagger,\qquad
+ u_k=D_k\exp[-iH'_0\Delta t/\hbar]D_k^\dagger .
+ \end{aligned}
+\end{equation}
+\texttt{H} 数组已除以 $\hbar$，故只需对它对角化一次。代码先对批量行向量逐元素乘 \texttt{row.conj()}，再右乘 \texttt{U.T}，最后乘 \texttt{row}，等价于列向量左乘上述 $u_k$。这一分解精确处理冻结步中的大失谐，误差来自在步内冻结实际光相位。有效两态模型对应的同一记录是 $\phi_1+\phi_2$，两束独立且同谱时其 PSD 为单束的两倍。全三态结果的理想目标只定义在 $\lvert g\rangle,\lvert r\rangle$ 两态，$\lvert e\rangle$ 末态占据直接计为误差。以图 9(a) 的参数为例，无噪冻结三态相对名义 $\pi$ 目标的误差为 $9.87\times10^{-8}$，该基线也写入缓存。
+
+\subsubsection{强度噪声映射、保真度与统计}
+
+原文第 VII 节沿用式 (102)、(103) 的两态传播。单光子的式 (130) 用 $A=1+r_1/2$，图 15 的双光子计算代入式 (134) 的有效 Rabi 频率，代码用其乘积形式 $A=(1+r_1/2)(1+r_2/2)$。图 14、15 的这一对照使用面积模型。式 (135) 的差分 Stark 耦合属于额外通道。项目的两态数值对照在相同的随机强度序列下采用 $A=\sqrt{(1+r_1)(1+r_2)}$，单光子时令 $r_2=0$。这两个幅度映射的一阶项相同，有限涨落时的差异可直接用同一轨迹相减检验。
+
+\lstinputlisting[firstline=365,lastline=388,firstnumber=365,
+  caption={原文模型、两态对照及共用轨迹统计的分支}]{jiang_benchmark.py}
+
+令每条轨迹传播得到归一化的 $\lvert\psi_\ell\rangle$，无噪理想目标为 $\lvert\psi_0\rangle$。原文第 V A 节将平均密度矩阵对目标态投影。对于纯目标，逐轨迹误差和总平均为
+\begin{equation}
+ \begin{aligned}
+ \epsilon_\ell&=1-\bigl|\langle\psi_0\mid\psi_\ell\rangle\bigr|^2
+ =\bigl\|\bigl(I-\lvert\psi_0\rangle\langle\psi_0\rvert\bigr)
+          \lvert\psi_\ell\rangle\bigr\|^2,\\
+ 1-F&=1-\operatorname{Tr}[\langle\rho\rangle\rho_{\rm ideal}]
+ =\frac1{N_{\rm MC}}\sum_{\ell=1}^{N_{\rm MC}}\epsilon_\ell .
+ \end{aligned}
+\end{equation}
+第二种写法避免对接近 1 的数求差。三态的正交空间由阶梯子空间内的正交态以及 $\lvert e\rangle$ 张成，因此代码把两项概率相加。原文图 6--11、14--15 的模拟均从计算基态出发，以指定转角产生的无噪末态为目标。复算在 8 幅图共有 352 个扫描点，每点用 256 条轨迹，随机种子为 20261123。项目同时记录
+$s_\epsilon=\sqrt{\sum_\ell(\epsilon_\ell-\bar\epsilon)^2/(N_{\rm MC}-1)}$
+和 $s_\epsilon/\sqrt{N_{\rm MC}}$，分别表示轨迹离散度和均值的标准误。复算图的 $1\sigma$ 阴影采用前者，在对数坐标只截断显示下沿，样本和方差计算用原始数值。图 11 单独对照有限带宽和静态模型，图中省去阴影。

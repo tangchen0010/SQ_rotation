@@ -1,0 +1,63 @@
+{
+  "notebook_sha256": "769c15c0b5ea433549a3552e4d0e8d0c60ae57097c39ba4b1d63e2223efce273",
+  "interpreter": "D:\\Applications\\Anaconda3\\envs\\qutip_new\\python.exe",
+  "executed_code_cells": 18,
+  "inline_figures": 15,
+  "errors": [],
+  "tex_blocks_compiled": 492,
+  "tex_engine": "KaTeX",
+  "tex_errors": [],
+  "browser_math_nodes": 492,
+  "captions_immediately_before_figure": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    14,
+    15
+  ],
+  "nominal_result_rows": {
+    "original": 16,
+    "Chao_GTRI": 6,
+    "hifi_729_GTRI": 4
+  },
+  "hifi_729": {
+    "nominal_Rabi_Hz": 89285.7142857143,
+    "delay_s": 2.5e-06,
+    "support_hz": [
+      10000.0,
+      1963253.546622538
+    ],
+    "phase_rms_rad": {
+      "lock": 0.03998179172867068,
+      "unlock": 0.2680739291981093
+    }
+  },
+  "phase_rabi_scan": {
+    "settings": {
+      "n_rabi": 61,
+      "rabi_min_Hz": 10000.0,
+      "rabi_max_Hz": 10000000.0,
+      "n_mc": 512,
+      "n_frequency": 512,
+      "seed": 63129,
+      "max_dt_ns": 20.0,
+      "minimum_steps": 48,
+      "samples_per_fastest_period": 16,
+      "noise": "One-sided phase PSD on measured support. Common phases across Rabi points."
+    },
+    "plotted_figures": 2,
+    "rows": 488,
+    "rows_by_source": {
+      "Oxford": 122,
+      "GTRI": 122,
+      "GTRI_Chao_FF": 122,
+      "GTRI_hifi_729_lock": 122
+    },
+    "production_replay_trajectories": 128,
+    "max_production_replay_absolute_difference": 1.1102230246251565e-16,
+    "max_half_step_relative_mean_change": 0.0007449517833153453
+  }
+}
